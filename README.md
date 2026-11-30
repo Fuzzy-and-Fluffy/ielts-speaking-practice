@@ -2,7 +2,7 @@
 
 Practise all three parts of IELTS Speaking on a Windows PC. Choose a question, sit a timed mock, record your answers and listen back. The question library shows which prompts you have reached in a mock. The interface supports English and Chinese.
 
-**Windows x64** · [Download the installer](https://github.com/Fuzzy-and-Fluffy/ielts-speaking-practice/releases/download/v0.1.3/IELTS-Speaking-Practice-0.1.3-Windows-x64.msi) · [Installation guide](INSTALL.md)
+**Windows x64** · [Download the installer](https://github.com/Fuzzy-and-Fluffy/ielts-speaking-practice/releases/download/v0.1.4/IELTS-Speaking-Practice-0.1.4-Windows-x64.msi) · [Installation guide](INSTALL.md)
 
 下载安装后，从开始菜单打开 **IELTS Speaking Practice**。安装包自带 Python。安装后即可离线使用完整当季题库，包括 53 个短答话题和 81 张长答卡。进入题库可筛选模考中已练和未练的题。
 
@@ -24,6 +24,6 @@ Stable changes reach this repository through a reviewed pull request. For a seas
 
 ## Practice history and feedback
 
-In the question library, mark a question as prepared after practising it yourself. A question asked in a mock stays in the mock history. In the mock setup, select any combination of prepared-only, previously mocked and unpractised questions.
+In the question library, mark a question as prepared after practising it yourself. A question asked in a mock stays in the mock history. In the mock setup, select any combination of prepared-only, previously mocked and unpractised questions. The mock prioritises those categories and randomly fills missing slots from the remaining questions within your source and location filters.
 
 New assessments can include a rehearsal step, a brainstorming idea and an English example based on the answer. Coaching is returned with the existing assessment request. Saved assessments can be reopened locally.

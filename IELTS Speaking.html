@@ -2413,37 +2413,98 @@ function chosenPracticeScope() {
 }
 function scopedPool(scope) {
   let unknown = false;
-  function includes(part, text) {
+  function entry(part, text) {
     const state = PracticeProgress.status(part, text);
-    if (state === "unknown") unknown = true;
-    return scope.includes(state);
+    if (state === "unknown") {
+      unknown = true;
+      return null;
+    }
+    return {text, key:QuestionCatalog.textKey(text), preferred:scope.includes(state)};
   }
-  const topics = BANK.part1.map(topic => ({topic, questions:allowedQuestions(topic,"questions").filter(text => includes(1,text))}))
-    .filter(row => row.questions.length);
-  const cards = BANK.cards.filter(card => card.prompt && inSelectedPool(card) && includes(2,card.prompt));
-  const discussions = new Map();
-  for (const card of BANK.cards) {
-    const texts = [...new Set(allowedQuestions(card,"discussion").filter(text => includes(3,text)))];
-    if (texts.length) discussions.set(card, texts);
+  function questions(parent, field, part) {
+    const rows = new Map();
+    for (const text of allowedQuestions(parent, field)) {
+      const row = entry(part, text);
+      if (row && (!rows.has(row.key) || (row.preferred && !rows.get(row.key).preferred))) rows.set(row.key, row);
+    }
+    return [...rows.values()];
   }
-  return {topics, cards, discussions, unknown};
+  const topics = BANK.part1.map(topic => ({parent:topic, rows:questions(topic, "questions", 1)}));
+  const groups = BANK.cards.map(card => ({
+    card, cue:card.prompt && inSelectedPool(card) ? entry(2, card.prompt) : null,
+    rows:questions(card, "discussion", 3)
+  }));
+  // Without complete status information, offer only confirmed matches until a retry.
+  const eligible = row => row && scope.length && (row.preferred || !unknown);
+  for (const topic of topics) topic.rows = topic.rows.filter(eligible);
+  for (const group of groups) {
+    if (!eligible(group.cue)) group.cue = null;
+    group.rows = group.rows.filter(row => eligible(row) && row.key !== group.cue?.key);
+  }
+  return {topics:topics.filter(topic => topic.rows.length),
+    groups:groups.filter(group => group.cue || group.rows.length), unknown};
 }
 function drawScoped(scope) {
   const pool = scopedPool(scope);
-  const topics = shuffled(pool.topics).slice(0,3);
-  const linked = pool.cards.filter(card => pool.discussions.has(card));
-  const candidates = linked.length ? linked : pool.cards;
-  const choices = candidates.length > 1 ? candidates.filter(card => card.prompt !== paper?.card?.prompt) : candidates;
-  const chosen = shuffled(choices)[0];
-  const group = pool.discussions.has(chosen) ? chosen : shuffled([...pool.discussions.keys()])[0];
-  const texts = pool.discussions.get(group) || [];
-  const card = chosen ? {...chosen, discussion:chosen === group ? texts : []} : null;
-  return {scope, scopePending:pool.unknown, card, topics:topics.map(row => row.topic),
+  // Shuffle ties, then favour a matching cue and its own matching discussion.
+  const withCues = pool.groups.filter(group => group.cue);
+  const candidates = withCues.length ? withCues : pool.groups;
+  const ranked = shuffled(candidates).map(group => {
+    const matches = group.rows.filter(row => row.preferred).length;
+    return {group, matches, cue:Number(!!group.cue?.preferred), linked:Number(!!group.rows.length),
+      previous:Number(group.card.prompt === paper?.card?.prompt)};
+  }).sort((a,b) => b.linked - a.linked || b.cue - a.cue ||
+    b.matches - a.matches || a.previous - b.previous);
+  const group = ranked[0]?.group;
+  const linked = group ? [...shuffled(group.rows.filter(row => row.preferred)),
+    ...shuffled(group.rows.filter(row => !row.preferred))] : [];
+  const card = group?.cue ? {...group.card, discussion:linked.map(row => row.text)} : null;
+  const used = new Set(linked.map(row => row.key));
+  if (card) used.add(group.cue.key);
+  const buckets = shuffled(pool.topics).map(topic => ({...topic, rows:shuffled(topic.rows), selected:[]}));
+  const chosen = [];
+  let slots = 9;
+  function take(bucket, preferred, limit) {
+    for (const row of bucket.rows) {
+      if (!slots || bucket.selected.length >= limit) break;
+      if (row.preferred !== preferred || used.has(row.key)) continue;
+      bucket.selected.push(row);
+      used.add(row.key);
+      slots--;
+    }
+  }
+  // Start with three topics, reserving their preferred questions before filling any gaps.
+  const unchosen = [...buckets];
+  while (chosen.length < 3 && unchosen.length) {
+    const rankedTopics = unchosen.map(bucket => {
+      const rows = bucket.rows.filter(row => !used.has(row.key));
+      return {bucket, capacity:Math.min(3, rows.length),
+        matches:Math.min(3, rows.filter(row => row.preferred).length)};
+    }).sort((a,b) => b.matches - a.matches || b.capacity - a.capacity);
+    const best = rankedTopics[0];
+    if (!best.capacity) break;
+    chosen.push(best.bucket);
+    unchosen.splice(unchosen.indexOf(best.bucket), 1);
+    take(best.bucket, true, 3);
+  }
+  const ordered = [...chosen, ...unchosen];
+  // A sparse topic can be kept without shortening the paper. Use every available
+  // preferred slot first; exceed three per topic only when the other topics run short.
+  for (const preferred of [true, false]) {
+    for (const limit of [3, 9]) {
+      for (const bucket of ordered) take(bucket, preferred, limit);
+    }
+  }
+  const drawn = ordered.filter(bucket => bucket.selected.length);
+  const questions = drawn.flatMap(({parent,selected}) => selected.map(row =>
+    ({topic:parent.topic, text:row.text, evidence:QuestionCatalog.questionRecords(parent,row.text)})));
+  const supplementCount = [...drawn.flatMap(topic => topic.selected), ...(card ? [group.cue] : []), ...linked]
+    .filter(row => !row.preferred).length;
+  return {scope, scopePending:pool.unknown, supplementCount, card, questions,
+    topics:drawn.map(bucket => bucket.parent),
     regions:[...selectedRegions], pools:[...selectedPools],
-    questions:topics.flatMap(({topic,questions}) => shuffled(questions).slice(0,3).map(text =>
-      ({topic:topic.topic, text, evidence:QuestionCatalog.questionRecords(topic,text)}))),
-    followups:texts.map(text => ({text, parents:[group === chosen ? card : group],
-      evidence:QuestionCatalog.questionRecords(group,text)}))};
+    followups:linked.map(row => ({text:row.text, parents:[card || group.card],
+      evidence:QuestionCatalog.questionRecords(group.card,row.text)}))};
 }
 function generate() {
   const scope = chosenPracticeScope();
@@ -2966,7 +3027,7 @@ function renderMockScope() {
   const control = byId("mockScope");
   control.hidden = workspaceView !== "mock";
   if (control.hidden) return;
-  byId("mockScopeLabel").textContent = t("Practice states", "模考范围");
+  byId("mockScopeLabel").textContent = t("Preferred practice states", "优先抽取");
   byId("mockScopeNew").textContent = t("Not practised", "未练习");
   byId("mockScopePrepared").textContent = t("Prepared · no mock yet", "已准备 · 未模考");
   byId("mockScopeDone").textContent = t("Mock completed", "已模考");
@@ -2976,7 +3037,7 @@ function renderMockScope() {
   byId("mockScopeRetry").hidden = true;
   if (!scope) return;
   const pool = scopedPool(scope);
-  const available = pool.topics.length || pool.cards.length || pool.discussions.size;
+  const available = pool.topics.length || pool.groups.length;
   byId("generate").disabled = !available;
   const note = byId("sourceAvailability");
   const history = pool.unknown && scope.length
@@ -3061,7 +3122,7 @@ function render() {
   byId("sourceShishi").textContent = t("ShiShi AP Center · classroom versions of reported topics", "石室 AP 中心 · 回忆话题及课堂版追问");
   byId("sourceGuangzhou").textContent = t("Guangzhou Global Education · October reports by test centre", "广州环球教育 · 10 月按考点整理的考生回忆");
   byId("creditsLink").textContent = t("Sources and credits", "来源与致谢");
-  byId("footerText").textContent = t("Local mock · v0.1.3","本机模拟面试 · v0.1.3");
+  byId("footerText").textContent = t("Local mock · v0.1.4","本机模拟面试 · v0.1.4");
   if (workspaceView === "library" && hasBank) renderLibrary();
   if (!paper || workspaceView !== "mock") return;
   if (!candidate) renderPreview();
@@ -3076,7 +3137,7 @@ function render() {
   byId("aiArea").hidden = byId("mockLinks").hidden = candidate && everStarted;
   byId("mockPanel").classList.toggle("candidate", candidate);
 
-  byId("paperAvailability").hidden = !partial;
+  byId("paperAvailability").hidden = !partial && !paper.scope;
   byId("paperAvailability").textContent = !partial ? "" : paper.scope
     ? (empty ? t("No questions in this selection. Change the practice states, source or location.",
                  "所选范围内暂无题目，请调整练习状态、来源或地区。")
@@ -3086,6 +3147,13 @@ function render() {
         "本套试卷暂无题目。请调整来源后重新组卷。")
     : t("This source has no questions for " + missing.join(", ") + ". Choose another source for a complete interview.",
         "该来源暂缺 " + missing.join("、") + "。可查看已收录的话题，或选择其他来源进行完整模考。");
+  if (paper.scope && !empty) {
+    const added = paper.supplementCount;
+    const preferred = paper.questions.length + Number(!!paper.card) + discussionQuestions().length - added;
+    const fill = t("Preferred: " + preferred + " · Randomly added: " + added + ".",
+      "符合优先状态 " + preferred + " 道，随机补题 " + added + " 道。");
+    byId("paperAvailability").textContent = [fill, byId("paperAvailability").textContent].filter(Boolean).join(" ");
+  }
   byId("mock-record-settings").hidden = byId("interviewDesk").hidden = byId("agenda").hidden = unavailable;
   const recordSwitch = byId("mock-record-toggle");
   byId("recordingSection").hidden = byId("audioLink").hidden = unavailable || !recordSwitch.checked || (!everStarted && !startingInterview);
