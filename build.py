@@ -25,7 +25,7 @@ for slot, filename in {
     "TALK_STYLE": "talk.css", "TALK_REVIEW": "talk-review.js", "TALK": "talk.js",
     "TALK_VOICE_NOTES": "talk-voice-notes.js",
     "TALK_CAPTURE": "talk-capture.js", "TALK_HISTORY": "talk-history.js",
-    "SCORE": "score.js", "CATALOG": "catalog.js", "APP": "app.js", "PRACTICE": "practice-progress.js", "WEB_SCORE": "web-score.js",
+    "SCORE": "score.js", "CATALOG": "catalog.js", "BANK_IMPORT": "bank-import.js", "APP": "app.js", "PRACTICE": "practice-progress.js", "WEB_SCORE": "web-score.js",
 }.items():
     marker = f"/* {slot} */"
     assert page.count(marker) == 1, f"Missing or duplicate {slot} slot"

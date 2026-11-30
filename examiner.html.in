@@ -46,6 +46,13 @@
 <div class="paperActions"><button id="generate" type="button" class="primary"></button></div>
 </div>
 <p id="sourceAvailability" role="status" hidden></p>
+<details id="localBankTools" hidden><summary id="localBankTitle"></summary>
+<div class="localBankFields">
+<label><span id="bankJsonLabel"></span><input id="bankJsonFiles" type="file" accept=".json,application/json" multiple></label>
+<label><span id="bankPasteLabel"></span><textarea id="bankPastedLines" rows="4" spellcheck="false"></textarea></label>
+<label><span id="bankTextLabel"></span><input id="bankTextFile" type="file" accept=".txt,text/plain"></label>
+<div><button id="bankMatch" type="button"></button> <button id="bankApply" type="button" hidden></button></div>
+<p id="bankImportMessage" role="status" hidden></p></div></details>
 <details id="publicBanks"><summary id="publicBanksTitle"></summary><ul>
 <li><a id="sourceJoe" href="https://joespeaking.com/zh-CN/ielts-speaking-questions/2026-sep-dec" target="_blank" rel="noopener noreferrer"></a></li>
 <li><a id="sourceZip" href="https://www.zipielts.com/library" target="_blank" rel="noopener noreferrer"></a></li>
@@ -114,5 +121,5 @@
 <p id="ai-status" role="status"></p><div id="ai-result"></div><button id="ai-save" type="button" hidden></button>
 </div></section></div>
 <footer><a href="https://github.com/Fuzzy-and-Fluffy/ielts-speaking-workbench/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer" id="creditsLink"></a><span id="footerText"></span></footer>
-<script src="studio-bank.js"></script><script>/* AUTOSAVE */</script><script>/* RECORDER */</script><script>/* SCORE */</script><script>/* CATALOG */</script><script>/* EXAMINER_AUDIO */</script><script>/* LIVE_EXAMINER */</script><script>/* EXAMINER_READER */</script><script>/* PRACTICE */</script><script>/* APP */</script><script>/* WEB_SCORE */</script><script>/* TALK_REVIEW */</script><script>/* TALK_HISTORY */</script><script>/* TALK_CAPTURE */</script><script>/* TALK_VOICE_NOTES */</script><script>/* TALK */</script>
+<script src="studio-bank.js"></script><script>/* AUTOSAVE */</script><script>/* RECORDER */</script><script>/* SCORE */</script><script>/* CATALOG */</script><script>/* EXAMINER_AUDIO */</script><script>/* LIVE_EXAMINER */</script><script>/* EXAMINER_READER */</script><script>/* BANK_IMPORT */</script><script>/* PRACTICE */</script><script>/* APP */</script><script>/* WEB_SCORE */</script><script>/* TALK_REVIEW */</script><script>/* TALK_HISTORY */</script><script>/* TALK_CAPTURE */</script><script>/* TALK_VOICE_NOTES */</script><script>/* TALK */</script>
 </body></html>

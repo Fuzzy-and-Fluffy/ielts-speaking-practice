@@ -49,7 +49,7 @@ def distinct(rows):
 
 def base_rows(bank, part):
     section, title, items = ("part1", "topic", "questions") if part == 1 else ("cards", "prompt", "discussion")
-    studio = {"source":"Speaking Studio", "date":"2026-09–2026-12", "dateKind":"season",
+    studio = {"source":bank["source"].get("name", "Speaking Studio"), "date":"2026-09–2026-12", "dateKind":"season",
               "region":"", "url":bank["source"].get("url", "")}
     result = []
     for item in bank[section]:
@@ -78,6 +78,8 @@ def overlay_rows(overlays):
             children = [{"text":q["text"], "aliases":q.get("aliases", []),
                          "evidence":evidence(q["sources"], q.get("wording"))} for q in entry.get("questions", [])]
             rows[part].append({"text":entry["title"], "aliases":entry.get("aliases", []), "pools":["china"],
+                               "supplemental":overlay.get("supplemental") is True,
+                               "matchedCue":entry.get("matchedCue") is True,
                                "evidence":evidence(entry["sources"]), "questions":children,
                                "bullets":entry.get("bullets", []), "discussionThemes":entry.get("discussionThemes", [])})
     return rows
@@ -93,7 +95,7 @@ def audit_entry(audit, part, topic, text, variants, evidence):
                   "variants":distinct(row["text"] for row in variants)})
 
 
-def merge_catalogues(bank, overlays, audit=None, source_links=()):
+def merge_catalogues(bank, overlays, audit=None, source_links=(), *, include_card_aliases=False):
     additions = overlay_rows(overlays)
     links_by_topic = defaultdict(dict)
     for link in source_links:
@@ -111,15 +113,20 @@ def merge_catalogues(bank, overlays, audit=None, source_links=()):
             def linked(records):
                 return distinct({**r, "url":links[r["url"]]} if r.get("url") in links else r for r in records)
             # Original rows arrive first, with Speaking Studio before local supplements.
-            first = group[0]
+            preferred = [row for row in group if not row.get("supplemental")] or group
+            first = preferred[0]
             if part == 2 and "original" not in first:
                 # A catalogue heading can have an actual cue and bullet points in the local import.
-                first = next((row for row in group if row.get("bullets")), first)
+                first = next((row for row in preferred if row.get("bullets") or row.get("matchedCue")), first)
             item = dict(first.get("original", {}))
             item[title] = first["text"]
             if "original" not in first:
                 item["catalogOnly"] = True
             if part == 2:
+                if include_card_aliases:
+                    old_headings = distinct(row["text"] for row in group if row["text"] != first["text"])
+                    if old_headings:
+                        item["practiceAliases"] = old_headings
                 item.setdefault("title", first["text"])
                 item.setdefault("bridge", "this topic")
                 item["bullets"] = next((row.get("original", row).get("bullets") for row in group

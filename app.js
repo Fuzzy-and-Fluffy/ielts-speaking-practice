@@ -690,6 +690,7 @@ function renderSourceControls() {
   byId("libraryParts").setAttribute("aria-label", t("Speaking test part", "口试部分"));
 }
 function render() {
+  LocalBankImport.render();
   document.documentElement.lang = lang;
   byId("language").value = lang;
   byId("tab-library").textContent = t("Question bank","题库");
@@ -988,9 +989,10 @@ function showWorkspace(view) {
   }
   document.querySelector(".heading").hidden = view === "talk";
   byId("sourceControls").hidden = !hasBank || view === "talk";
-  byId("bankError").hidden = hasBank || view === "talk";
+  byId("bankError").hidden = (hasBank && !localOnlyBank) || view === "talk";
   byId("mockLinks").hidden = view !== "mock";
   byId("aiArea").hidden = view !== "mock";
+  byId("localBankTools").hidden = view !== "library" || !RecordingDisk.available();
   byId("publicBanks").hidden = view !== "library";
   byId("questionLibrary").hidden = view !== "library" || !hasBank;
   byId("mockPanel").hidden = view !== "mock" || !hasBank;
@@ -1026,16 +1028,25 @@ for (const part of ["part1", "part2", "part3"]) {
 }
 byId("language").onchange = e => {
   lang = e.target.value; saveSetting("lang",lang);
-  if (!hasBank && !byId("installBank").disabled) setupBankImport();
+  if ((!hasBank || localOnlyBank) && !byId("installBank").disabled) setupBankImport();
   render();
   window.dispatchEvent(new CustomEvent("workspacelanguagechange", {detail:{lang}}));
 };
 byId("size").onchange = e => { saveSetting("size",e.target.value); render(); };
 const hasBank = typeof BANK !== "undefined" && BANK.source?.season === "2026-09" &&
   Array.isArray(BANK.part1) && Array.isArray(BANK.cards);
+const localOnlyBank = hasBank && BANK.source.mode === "local";
+let studioReady = false;
 function setupBankImport() {
   const install = byId("installBank"), message = byId("bankStatus");
   if (RecordingDisk.available()) {
+    if (studioReady) {
+      message.textContent = t("Speaking Studio is ready. Reload to use it.", "Speaking Studio 题库已就绪，刷新后可用。");
+      install.textContent = t("Reload question bank", "刷新题库");
+      install.disabled = false;
+      install.onclick = () => LocalBankImport.reloadBank(text => { message.textContent = text; });
+      return;
+    }
     message.textContent = t("Import Speaking Studio’s Sep–Dec 2026 practice questions from GitHub for personal study. They will be available offline on this computer.",
       "从 GitHub 导入 Speaking Studio 2026 年 9–12 月个人学习题库。导入后可在这台电脑上离线练习。");
     install.textContent = t("Import seasonal bank", "导入当季题库");
@@ -1048,7 +1059,9 @@ function setupBankImport() {
           headers:{"Content-Type":"application/json"}, body:"{}"});
         const receipt = await response.json();
         if (!response.ok || !receipt.ok) throw new Error(receipt.error);
-        location.reload();
+        studioReady = true;
+        setupBankImport();
+        install.onclick();
       } catch (error) {
         message.textContent = error.message === "invalid-local-supplement"
           ? t("The local recall supplement is unreadable. Restore recall-2026-09.json in the Question Banks folder, or move it aside and retry.",
@@ -1063,7 +1076,7 @@ function setupBankImport() {
       "请打开桌面 App 导入题库，或将已有的 studio-bank.js 放回本网页所在文件夹。");
   }
 }
-if (!hasBank) setupBankImport();
+if (!hasBank || localOnlyBank) setupBankImport();
 restoreExaminerPreferences();
 showWorkspace(viewFromLocation());
 setInterval(clockUpdate,200);
