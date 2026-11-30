@@ -27,7 +27,7 @@ def bank(topics, cards):
 
 
 BANK = bank([topic("Near home", ["A new short?"]), topic("Travel", ["A prepared short?","A done short?"], NORTH)],
-            [card("A new cue", ["A done follow-up?","A done follow-up!"]),
+            [card("A new cue", ["A done follow-up?","A done follow-up!","A new cue!"]),
              card("A prepared cue", ["A prepared follow-up?"], NORTH)])
 DONE = [{"part":1,"text":"A done short?"},{"part":3,"text":"A done follow-up?"}]
 PREPARED = [{"part":1,"text":"A prepared short?"},{"part":2,"text":"A prepared cue"},

@@ -2439,7 +2439,7 @@ function scopedPool(scope) {
   for (const topic of topics) topic.rows = topic.rows.filter(eligible);
   for (const group of groups) {
     if (!eligible(group.cue)) group.cue = null;
-    group.rows = group.rows.filter(eligible);
+    group.rows = group.rows.filter(row => eligible(row) && row.key !== group.cue?.key);
   }
   return {topics:topics.filter(topic => topic.rows.length),
     groups:groups.filter(group => group.cue || group.rows.length), unknown};
