@@ -87,7 +87,24 @@ def run():
                 card = next(r for r in bank["cards"] if r["prompt"] == cue)
                 assert group["questions"] == card["discussion"] == [q]
                 assert card["bullets"] == [point] and card["questionEvidence"][q] == [record]
+                page.locator("#library-part2").click()
+                expect(page.locator("#libraryList")).to_contain_text(cue)
                 assert not page.locator("notebook").count() and local_bank.load_catalogue() == bank
+                exported, source = transfer.portable_package(local_bank.bank_directory(), ROOT)
+                assert source == bank and set(exported["lines"]) == {point, cue, q}
+                destination = root / "another edition"
+                transfer.update(destination, ROOT, exported)
+                assert transfer.compose(destination, ROOT, transfer.saved_state(destination)) == bank
+                # The offline starter can also be exported before opting in to Studio.
+                offline = root / "offline"
+                transfer.update(offline, ROOT, {"text":q}, paste=True)
+                another, starter = transfer.portable_package(offline, ROOT)
+                assert transfer.BASE not in another["files"] and another["lines"] == [q]
+                transfer.update(destination, ROOT, another)
+                assert transfer.compose(destination, ROOT, transfer.saved_state(destination)) == starter
+                transfer.update(destination, ROOT, {"files":{transfer.BASE:base}}, activate_studio=True)
+                active = transfer.compose(destination, ROOT, transfer.saved_state(destination))
+                assert active["source"] == base["source"] and transfer.saved_state(destination)["lines"] == [q]
                 page.locator("#localBankTitle").click()
                 upload(packet, "fixture.speaking-bank.json")
                 expect(status).to_contain_text("1 short-answer topics and 1 long-turn entries")
@@ -95,7 +112,7 @@ def run():
             finally:
                 browser.close()
                 httpd.shutdown()
-    print("PASS: personal package, paste, TXT, duplicate, shared topic membership, cue bullets, attribution, rollback and restart.")
+    print("PASS: personal package, paste, TXT, attribution, rollback, restart, export round-trip and offline Studio opt-in.")
 
 
 if __name__ == "__main__":

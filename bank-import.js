@@ -80,14 +80,15 @@ const LocalBankImport = (() => {
       `匹配到 ${r.matched} 道不同的题目，本次新增 ${r.added} 道；另有 ${r.unmatched} 行未匹配。`));
     if (r.added) apply.hidden = false;
   });
-  apply.onclick = () => {
+  function reloadBank(showMessage) {
     if (Recorder.microphoneBusy() || Recorder.hasUnsavedAudio() || Talk.closeState() !== "idle" ||
         window.mockReviewInProgress?.()) {
-      announce(t("Finish saving your practice before reloading.", "请先结束练习并保存录音，再刷新题库。"));
+      showMessage(t("Finish saving your practice before reloading.", "请先结束练习并保存录音，再刷新题库。"));
       return;
     }
     if (everStarted && !finished && !confirm(t("Reload and end the current mock?", "刷新题库并结束本场模考？"))) return;
     location.reload();
-  };
-  return {render};
+  }
+  apply.onclick = () => reloadBank(announce);
+  return {render, reloadBank};
 })();

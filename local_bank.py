@@ -68,16 +68,17 @@ def install():
         try:
             read_bank(target)
             browser_script(target)
-            return
         except InvalidSupplement:
             raise
         except (OSError, ValueError, TypeError, KeyError):
-            pass
-        with TemporaryDirectory(prefix="speaking-studio-") as folder:
-            source = Path(folder) / "data.js"
-            notice = source.with_name("CONTENT_NOTICE.md")
-            source.write_bytes(download_file(source.name, 1024 * 1024))
-            notice.write_bytes(download_file(notice.name, 16 * 1024))
-            if hashlib.sha256(notice.read_text(encoding="utf-8").encode()).hexdigest() != NOTICE_HASH:
-                raise ValueError("Unexpected content notice")
-            write_bank(target, convert(source))
+            with TemporaryDirectory(prefix="speaking-studio-") as folder:
+                source = Path(folder) / "data.js"
+                notice = source.with_name("CONTENT_NOTICE.md")
+                source.write_bytes(download_file(source.name, 1024 * 1024))
+                notice.write_bytes(download_file(notice.name, 16 * 1024))
+                if hashlib.sha256(notice.read_text(encoding="utf-8").encode()).hexdigest() != NOTICE_HASH:
+                    raise ValueError("Unexpected content notice")
+                write_bank(target, convert(source))
+        if (target.parent / bank_transfer.DATABASE).is_file():
+            bank_transfer.update(target.parent, Path(__file__).parent, {"files": {bank_transfer.BASE: read_bank(target)}},
+                                 activate_studio=True)
