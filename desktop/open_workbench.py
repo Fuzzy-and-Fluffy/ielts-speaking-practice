@@ -45,7 +45,11 @@ def run():
     ctypes.windll.kernel32.SetConsoleTitleW("IELTS Speaking Practice")
     # Ordinary browsers use the service's same-origin mode.
     os.environ.pop("IELTS_DESKTOP_TOKEN", None)
-    installed = Path(__file__).resolve().parent == apply_update.install_root()
+    try:
+        installed = Path(__file__).resolve().parent == apply_update.install_root()
+    except OSError:
+        # A portable or temporary Windows profile can host practice without a registered update target.
+        installed = False
     profile = recording_locations.profile()
     with apply_update.startup_gate(profile) as gate:
         if gate is None:
