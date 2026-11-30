@@ -12,6 +12,7 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import local_bank
+import bank_transfer
 import serve_examiner as server
 
 
@@ -28,6 +29,7 @@ def run():
         if count == 1:
             raise OSError("Simulated network failure")
         local_bank.write_bank(local_bank.bank_directory() / "studio-2026-09.json", fixture)
+        bank_transfer.update(local_bank.bank_directory(), ROOT, {"files":{bank_transfer.BASE:fixture}}, activate_studio=True)
 
     token = "isolated-desktop-fixture"
     with TemporaryDirectory() as temp, patch.dict(os.environ, LOCALAPPDATA=temp, IELTS_DESKTOP_TOKEN=token,
@@ -43,8 +45,15 @@ def run():
             expect(page.locator("#sourceJoe")).to_be_visible()
             expect(page.locator("#sourceGuangzhou")).to_contain_text("广州")
             install = page.locator("#installBank")
-            expect(install).to_have_text("导入当季题库")
+            expect(install).to_be_hidden()
+            assert page.evaluate("[BANK.part1.length,BANK.cards.length]") == [53,81]
             assert count == 0 and not local_bank.bank_directory().exists()
+            # An explicitly imported earlier offline collection can still opt in.
+            files = {name:bank_transfer.read_json(ROOT / name) for name in
+                     (*bank_transfer.INDEXES, bank_transfer.RECALL, bank_transfer.OVERLAP)}
+            bank_transfer.update(local_bank.bank_directory(), ROOT, {"format":bank_transfer.FORMAT, "files":files})
+            page.reload()
+            expect(install).to_have_text("导入当季题库")
             install.click()
             expect(page.locator("#bankStatus")).to_contain_text("题库导入失败")
             expect(install).to_be_enabled()

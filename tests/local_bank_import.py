@@ -106,8 +106,11 @@ def run():
                 destination = root / "another edition"
                 transfer.update(destination, ROOT, exported)
                 assert transfer.compose(destination, ROOT, transfer.saved_state(destination)) == bank
-                # The offline starter can also be exported before opting in to Studio.
+                # An explicitly selected legacy offline collection still round-trips.
                 offline = root / "offline"
+                subset = {name:transfer.read_json(ROOT / name) for name in
+                          (*transfer.INDEXES, transfer.RECALL, transfer.OVERLAP)}
+                transfer.update(offline, ROOT, {"format":transfer.FORMAT, "files":subset})
                 transfer.update(offline, ROOT, {"text":q}, paste=True)
                 another, starter = transfer.portable_package(offline, ROOT)
                 assert transfer.BASE not in another["files"] and another["lines"] == [q]
