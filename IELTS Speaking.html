@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark">
-<title>IELTS Speaking · Examiner</title><style>:root{color-scheme:light dark;--bg:#f7f8f5;--surface:#fff;--ink:#182d25;--soft:#4e6258;--line:#cbd4cb;--accent:#24674e;--selected:#dfefe4;font:100%/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+<title>IELTS Speaking Practice</title><style>:root{color-scheme:light dark;--bg:#f7f8f5;--surface:#fff;--ink:#182d25;--soft:#4e6258;--line:#cbd4cb;--accent:#24674e;--selected:#dfefe4;font:100%/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
 *{box-sizing:border-box}body{margin:0}header{border-bottom:1px solid var(--line);background:var(--surface)}.bar,main,footer{max-width:1180px;margin:auto;padding:0 4vw}.bar,.brand,.settings,.heading,.timerTop,.nextbar,.recorder-actions,footer{display:flex;align-items:center}.bar{justify-content:space-between;min-height:72px;gap:12px}.brand{gap:12px;font-size:1.15rem}.mark{background:#20533f;width:37px;height:37px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:3px}.mark i{height:8px;width:3px;background:#e4f3bc;border-radius:2px}.mark i:nth-child(2),.mark i:nth-child(4){height:15px}.mark i:nth-child(3){height:23px}.settings{gap:12px}.settings label span{margin-right:5px;color:var(--soft);font-size:.9rem}
 button,select,input,textarea{font:inherit;color:inherit}button,select{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:8px 15px;cursor:pointer}button{min-height:44px;font-weight:600}button:enabled:hover,select:hover{border-color:var(--accent)}button:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #b58930;outline-offset:3px}button:disabled{opacity:.48;cursor:default}button.primary{background:var(--accent);color:white;border-color:transparent}.heading{justify-content:space-between;gap:16px;margin:36px 0 24px}.eyebrow,#phaseNum{font-size:.9rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--soft)}h1,h2,p{margin:0}h1{font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.2;letter-spacing:-.04em;margin-top:5px}h2{font-size:1.35rem;letter-spacing:-.02em}
 .desk{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}.timer{background:#163f32;color:#f7fbf1;padding:26px 30px;display:flex;align-items:flex-start;flex-direction:column}.timerTop{width:100%;justify-content:space-between;gap:8px}.timer #phaseNum,.timer #status{color:#d4e7da}.timer #status{font-size:.95rem}.timer #clock{font-size:clamp(4rem,7.4vw,6.6rem);letter-spacing:-.065em;line-height:1.18;font-weight:550;font-variant-numeric:tabular-nums;margin:15px 0 12px}.track{height:5px;background:#426457;width:100%;border-radius:3px;overflow:hidden}.track i{display:block;height:100%;background:#c4e797}.timer h2{margin:21px 0 5px;font-size:1.55rem}.timer p{color:#d5e4da;font-size:1.05rem}.clockbutton{margin-top:24px;background:#e6f2d6;color:#163f32;border:0}
@@ -192,7 +192,7 @@ button,select,input,textarea{font:inherit;color:inherit}button,select{border:1px
 #historyDetail h3, #talk-review-result h3 { margin-top: 20px; }
 </style></head>
 <body>
-<header><div class="bar"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b>IELTS Speaking</b></div><div class="settings"><label><span id="langLabel"></span><select id="language" aria-label="Language / 语言"><option value="en">English</option><option value="zh">中文</option></select></label><label><span id="sizeLabel"></span><select id="size"></select></label></div><button id="key-settings-open" aria-haspopup="dialog" type="button" hidden></button></div></header>
+<header><div class="bar"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b>IELTS Speaking Practice</b></div><div class="settings"><label><span id="langLabel"></span><select id="language" aria-label="Language / 语言"><option value="en">English</option><option value="zh">中文</option></select></label><label><span id="sizeLabel"></span><select id="size"></select></label></div><button id="key-settings-open" aria-haspopup="dialog" type="button" hidden></button></div></header>
 <dialog id="key-settings" aria-labelledby="key-settings-title"><form method="dialog">
 <h2 id="key-settings-title"></h2>
 <div id="desktop-microphone" hidden><label for="microphone-access" id="microphone-access-label"></label>
@@ -364,7 +364,7 @@ button,select,input,textarea{font:inherit;color:inherit}button,select{border:1px
 </div>
 <p id="ai-status" role="status"></p><div id="ai-result"></div><button id="ai-save" type="button" hidden></button>
 </div></section></div>
-<footer><a href="https://github.com/Fuzzy-and-Fluffy/ielts-speaking-workbench/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer" id="creditsLink"></a><span id="footerText"></span></footer>
+<footer><a href="https://github.com/Fuzzy-and-Fluffy/ielts-speaking-practice/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer" id="creditsLink"></a><span id="footerText"></span></footer>
 <script src="studio-bank.js"></script><script>// One ordered writer per recording. The recorder retains the original in memory for replay.
 const RecordingDisk = (() => {
   const available = () => location.protocol === "http:" &&
@@ -2871,7 +2871,7 @@ function render() {
   byId("sourceShishi").textContent = t("ShiShi AP Center · classroom versions of reported topics", "石室 AP 中心 · 回忆话题及课堂版追问");
   byId("sourceGuangzhou").textContent = t("Guangzhou Global Education · October reports by test centre", "广州环球教育 · 10 月按考点整理的考生回忆");
   byId("creditsLink").textContent = t("Sources and credits", "来源与致谢");
-  byId("footerText").textContent = t("Local mock · v0.1.0","本机模拟面试 · v0.1.0");
+  byId("footerText").textContent = t("Local mock · v0.1.2","本机模拟面试 · v0.1.2");
   if (workspaceView === "library" && hasBank) renderLibrary();
   if (!paper || workspaceView !== "mock") return;
   if (!candidate) renderPreview();
