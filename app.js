@@ -306,17 +306,35 @@ function libraryRow(item, title, label) {
   row.append(heading, libraryCounts(item));
   return row;
 }
+function practiceLabel(part, text) {
+  const status = PracticeProgress.status(part, text);
+  const caption = status === "done" ? t("Practised", "已练") :
+    status === "new" ? t("Not practised", "未练") : t("History pending", "记录待确认");
+  return textElement("span", caption, "practiceStatus " + status);
+}
 function renderLibrary() {
   const list = byId("libraryList");
   const isPart1 = libraryPart === "part1";
   const isPart3 = libraryPart === "part3";
   const items = QuestionCatalog.rank(isPart1 ? BANK.part1.filter(topicInScope) : isPart3 ? BANK.cards : BANK.cards.filter(inSelectedPool));
   const rows = document.createDocumentFragment();
-  const entries = isPart1 || isPart3 ? QuestionCatalog.questions(isPart1 ? BANK.part1 : BANK.cards, isPart1 ? "questions" : "discussion", selectedPools, selectedRegions) : [];
+  const filter = byId("practice-filter");
+  byId("practice-label").textContent = t("Practice history", "练习记录");
+  filter.options[0].text = t("All questions", "全部题目");
+  filter.options[1].text = t("Not practised", "未练");
+  filter.options[2].text = t("Practised", "已练");
+  const message = PracticeProgress.message();
+  byId("practice-warning").textContent = message;
+  byId("practice-retry").hidden = !message;
+  byId("practice-retry").textContent = t("Retry", "重试");
+  const matches = (part, text) => filter.value === "all" || PracticeProgress.status(part, text) === filter.value;
+  const part = isPart1 ? 1 : isPart3 ? 3 : 2;
+  const entries = isPart1 || isPart3 ? QuestionCatalog.questions(isPart1 ? BANK.part1 : BANK.cards, isPart1 ? "questions" : "discussion", selectedPools, selectedRegions).filter(row => matches(part, row.text)) : [];
   const flat = isPart3 || isPart1 && part1ByQuestion;
   if (flat) {
     for (const entry of entries) {
       const row = libraryRow(entry, entry.text, pickQuestion(isPart1 ? pickedShort : pickedFollowups, entry));
+      row.append(practiceLabel(part, entry.text));
       for (const parent of entry.parents) {
         const hasParent = isPart1 || inSelectedPool(parent);
         const link = textElement(hasParent ? "button" : "span", (isPart1 ? t("Topic · ", "所属话题 · ") : t("Cue card · ", "所属题卡 · ")) +
@@ -325,7 +343,9 @@ function renderLibrary() {
         if (hasParent) link.onclick = () => {
           if (isPart1) part1ByQuestion = false;
           showLibraryPart(isPart1 ? "part1" : "part2");
-          byId("library-" + (isPart1 ? "topic-" + BANK.part1.indexOf(parent) : "card-" + BANK.cards.indexOf(parent))).focus();
+          const id = "library-" + (isPart1 ? "topic-" + BANK.part1.indexOf(parent) : "card-" + BANK.cards.indexOf(parent));
+          if (!byId(id)) { filter.value = "all"; renderLibrary(); }
+          byId(id)?.focus();
         };
         row.append(link);
       }
@@ -336,6 +356,10 @@ function renderLibrary() {
     for (const item of items) {
       let label;
       const topicOnly = isPart1 && !allowedQuestions(item, "questions").length;
+      const children = isPart1 ? entries.filter(question => question.parents[0] === item) : [];
+      if (isPart1 && !topicOnly) {
+        if (!children.length && filter.value !== "all") continue;
+      } else if (!matches(part, item.topic || item.prompt)) continue;
       if (!isPart1) {
         label = pickLabel(item.prompt, pickedCard === item, checked => { pickedCard = checked ? item : null; }, true);
       } else if (topicOnly) {
@@ -343,6 +367,7 @@ function renderLibrary() {
         label = pickQuestion(pickedShort, topicEntry);
       }
       const row = libraryRow(item, item.topic || item.prompt, label);
+      if (!isPart1 || topicOnly) row.append(practiceLabel(part, item.topic || item.prompt));
       row.id = "library-" + (isPart1 ? "topic-" + BANK.part1.indexOf(item) : "card-" + BANK.cards.indexOf(item));
       row.tabIndex = -1;
       if (!isPart1) {
@@ -353,9 +378,9 @@ function renderLibrary() {
       } else {
         const lines = document.createElement("ul");
         lines.className = "questionChoices";
-        for (const entry of entries.filter(question => question.parents[0] === item)) {
+        for (const entry of children) {
           const line = document.createElement("li");
-          line.append(pickQuestion(pickedShort, entry), libraryCounts(entry));
+          line.append(pickQuestion(pickedShort, entry), libraryCounts(entry), practiceLabel(part, entry.text));
           appendEvidence(line, entry);
           lines.append(line);
         }
@@ -379,11 +404,18 @@ function renderLibrary() {
   byId("libraryEmpty").hidden = n > 0;
   byId("libraryEmpty").textContent = !selectedPools.length ? t("Select a question source to view the list.", "请先勾选题目来源。")
     : !selectedRegions.length ? t("Select a location to view the list.", "请先勾选回忆地区。")
+    : filter.value !== "all" ? t("No questions match these filters.", "当前筛选下没有符合条件的题目。")
     : t("No questions in this view for the selected filters.", "所选来源与地区在这一视图暂无题目。");
   for (const part of ["part1", "part2", "part3"]) {
     byId("library-" + part).setAttribute("aria-pressed", String(part === libraryPart));
   }
   refreshPicks();
+}
+function markCurrentPractice() {
+  if (!everStarted || finished || workspaceView !== "mock" || deadline === null || interviewPaused) return;
+  if (stage === 1) PracticeProgress.mark(1, paper.questions[q].text);
+  if (stage === 4) PracticeProgress.mark(2, paper.card.prompt);
+  if (stage === 6) PracticeProgress.mark(3, discussionQuestions()[q]);
 }
 function showLibraryPart(part) {
   libraryPart = part;
@@ -748,6 +780,7 @@ function render() {
   byId("audioTitle").textContent = t("Recording & question replay","录音与逐题回听");
   byId("audioLink").textContent = t("Microphone","麦克风录音");
   renderScript(); clockUpdate();
+  if (!ExaminerReader.enabled()) markCurrentPractice();
   const recordingLabel = stage === 1 ? "Part 1 · " + paper.questions[q].text : stage === 6 ? "Part 3 · " + discussionQuestions()[q] : stage === 4 ? "Part 2 · " + paper.card.prompt : english[stage];
   const paperContents = paperText();
   Recorder.render(byId("recorder"), {
@@ -844,6 +877,7 @@ byId("advance").onclick = () => {
     q = 0; remaining = stage === 1 && carry !== null ? carry : stageSeconds() * 1000;
     started = ![3,4,7].includes(stage) || (stage === 4 && ExaminerReader.enabled()) || (stage === 3 && ExaminerReader.live());
     deadline = started && !(ExaminerReader.live() && interviewPaused) ? performance.now() + remaining : null;
+    if (deadline !== null) interviewPaused = false;
     if (stage === 1) questionStartBalance = remaining;
   }
   render();
@@ -882,6 +916,11 @@ byId("clearPicked").onclick = () => {
   renderLibrary();
 };
 byId("topicsView").onclick = () => { part1ByQuestion = false; renderLibrary(); };
+byId("practice-filter").onchange = renderLibrary;
+byId("practice-retry").onclick = PracticeProgress.refresh;
+window.addEventListener("practicehistorychange", () => {
+  if (workspaceView === "library" && hasBank) renderLibrary();
+});
 byId("questionsView").onclick = () => { part1ByQuestion = true; renderLibrary(); };
 function applyFilters() {
   renderSourceControls();
@@ -958,6 +997,7 @@ function showWorkspace(view) {
   byId("talkPanel").hidden = view !== "talk";
   if (view === "mock" && hasBank && !paper) generate();
   render();
+  if (view === "library" && hasBank) void PracticeProgress.refresh();
 
 }
 function navigateWorkspace(view) {

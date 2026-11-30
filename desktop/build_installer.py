@@ -31,7 +31,7 @@ ASSETS = {
 }
 APP_FILES = ("IELTS Speaking.html", "serve_examiner.py", "speaking_assessment.py",
              "key_settings.py", "local_bank.py", "import_studio.py", "bank_evidence.py", "realtime_voice.py",
-             "talk_history.py", "recording_locations.py", "seasonal_merge.py", "seasonal-catalog-2026-09.json",
+             "talk_history.py", "recording_locations.py", "practice_history.py", "seasonal_merge.py", "seasonal-catalog-2026-09.json",
              "exam-catalog-2026-09.json", "public-source-links.json", "LICENSE", "THIRD_PARTY_NOTICES.md")
 NAMESPACE = uuid.UUID("07a1cc63-5a82-4866-8890-c42fbf791821")
 

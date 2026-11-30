@@ -76,6 +76,10 @@ def check(browser, url):
             route.abort()
         elif path == "/studio-bank.js":
             route.fulfill(content_type="text/javascript", body="const BANK = " + json.dumps(BANK) + ";")
+        elif path == "/api/practice-history":
+            data = req.post_data_json
+            assert req.method == "POST" and (data == {} or set(data) == {"part", "text"})
+            route.fulfill(json={"ok": True} if data else {"ok": True, "items": []})
         elif path == "/api/scoring/key-status":
             route.fulfill(json={"ok": True, "saved": False, "supported": False})
         elif path == "/api/voice/session":
