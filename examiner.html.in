@@ -57,6 +57,7 @@
 <button id="library-part1" type="button">Part 1</button><button id="library-part2" type="button">Part 2</button><button id="library-part3" type="button">Part 3</button></div>
 <div id="libraryBuilder"><span id="pickedCount" role="status"></span><button type="button" id="buildPicked" class="primary"></button><button type="button" id="clearPicked"></button></div>
 <div id="part1Layout"><button type="button" id="topicsView"></button><button type="button" id="questionsView"></button></div>
+<div class="practiceFilter"><label><span id="practice-label"></span> <select id="practice-filter"><option value="all"></option><option value="new"></option><option value="done"></option></select></label><span id="practice-warning" role="status"></span><button type="button" id="practice-retry" hidden></button></div>
 <p id="libraryScope"></p>
 <ol id="libraryList"></ol><p id="libraryEmpty" hidden></p>
 </section>
@@ -113,5 +114,5 @@
 <p id="ai-status" role="status"></p><div id="ai-result"></div><button id="ai-save" type="button" hidden></button>
 </div></section></div>
 <footer><a href="https://github.com/Fuzzy-and-Fluffy/ielts-speaking-workbench/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer" id="creditsLink"></a><span id="footerText"></span></footer>
-<script src="studio-bank.js"></script><script>/* AUTOSAVE */</script><script>/* RECORDER */</script><script>/* SCORE */</script><script>/* CATALOG */</script><script>/* EXAMINER_AUDIO */</script><script>/* LIVE_EXAMINER */</script><script>/* EXAMINER_READER */</script><script>/* APP */</script><script>/* WEB_SCORE */</script><script>/* TALK_REVIEW */</script><script>/* TALK_HISTORY */</script><script>/* TALK_CAPTURE */</script><script>/* TALK_VOICE_NOTES */</script><script>/* TALK */</script>
+<script src="studio-bank.js"></script><script>/* AUTOSAVE */</script><script>/* RECORDER */</script><script>/* SCORE */</script><script>/* CATALOG */</script><script>/* EXAMINER_AUDIO */</script><script>/* LIVE_EXAMINER */</script><script>/* EXAMINER_READER */</script><script>/* PRACTICE */</script><script>/* APP */</script><script>/* WEB_SCORE */</script><script>/* TALK_REVIEW */</script><script>/* TALK_HISTORY */</script><script>/* TALK_CAPTURE */</script><script>/* TALK_VOICE_NOTES */</script><script>/* TALK */</script>
 </body></html>
