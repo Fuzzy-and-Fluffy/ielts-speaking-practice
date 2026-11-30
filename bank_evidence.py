@@ -19,7 +19,7 @@ def attach_evidence(bank, supplement, overlap):
             raise ValueError(f"Conflicting dates or attribution for source {key}")
         sources[key] = source
     studio = {
-        "source": "Speaking Studio", "region": "", "date": "2026-09–2026-12",
+        "source": bank["source"].get("name", "Speaking Studio"), "region": "", "date": "2026-09–2026-12",
         "dateKind": "season", "url": bank["source"].get("url", ""),
     }
     remaining = set(overlap["topics"])
