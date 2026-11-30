@@ -1,6 +1,8 @@
 # Import personal question materials
 
-Open the question library and expand **Import personal study materials**. Materials are processed on your computer. Only select material you have permission to use. Publisher credits and source links remain attached to each matched question.
+The September–December 2026 bank is built in and works offline on first launch. It has 53 short-answer topics with 380 linked questions, 81 cue cards and 663 linked discussion questions. Each card includes its cue bullets. Publisher credits and source links appear in the question library.
+
+To add personal material, open the library and expand **Import personal study materials**. The import runs on your computer. Only select material you have permission to use.
 
 - **Paste or choose a text file.** Supply one question, cue or cue bullet per line, then choose **Match and import questions**. The September–December 2026 index recognises known wording, ignoring case and whitespace. A line may belong to several topics. The result reports distinct matches, new additions and unmatched lines. Complete matched bullet sets retain their published order.
 - **Choose JSON files.** Select seasonal question-bank files together to import their topics, wording, aliases, sources and links. Recognised filenames are listed in `bank_transfer.py`. Selecting a complete portable package replaces the active material selection and clears earlier pasted lines. Your recordings and practice history stay in their current folders. Select **Reload question bank** after saving any active practice.
