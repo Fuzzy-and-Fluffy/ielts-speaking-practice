@@ -1,0 +1,56 @@
+<section id="talkPanel" role="tabpanel" aria-labelledby="tab-talk" hidden>
+  <div class="talkStudio" data-state="idle">
+    <h2 id="talk-title"></h2>
+    <div class="talkOrb" aria-hidden="true"></div>
+    <p id="talk-status" role="status" aria-live="polite" aria-atomic="true"></p>
+    <p id="talk-notice"></p>
+    <div id="talk-once" hidden>
+      <label for="talk-key" id="talk-key-label"></label>
+      <input type="password" id="talk-key" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </div>
+    <button type="button" id="talk-settings" hidden></button>
+    <div class="talkActions">
+      <div class="talkVoiceControls">
+        <label class="talkVoice"><span id="talk-voice-label"></span>
+          <select id="talk-voice" aria-describedby="talk-voice-note">
+            <option value="alloy">Alloy</option><option value="ash">Ash</option>
+            <option value="ballad">Ballad</option><option value="coral">Coral</option>
+            <option value="echo">Echo</option><option value="sage">Sage</option>
+            <option value="shimmer">Shimmer</option><option value="verse">Verse</option>
+            <option value="marin">Marin</option><option value="cedar">Cedar</option>
+          </select>
+        </label>
+        <button type="button" id="talk-preview"></button>
+      </div>
+      <button type="button" class="primary" id="talk-start" aria-describedby="talk-notice" disabled></button>
+      <button type="button" id="talk-mute" aria-pressed="false" hidden></button>
+      <button type="button" class="primary" id="talk-review" aria-describedby="talk-review-note" hidden></button>
+      <button type="button" id="talk-end" hidden></button>
+    </div>
+    <p id="talk-voice-note" aria-live="polite" aria-atomic="true"></p>
+    <p id="talk-preview-error" role="status" hidden></p>
+    <p id="talk-review-note" hidden></p>
+    <p id="talk-archive-status" role="status" hidden></p>
+    <button id="talk-archive-retry" type="button" hidden></button>
+    <audio id="talk-output" autoplay></audio>
+  </div>
+  <div id="talk-review-result"></div>
+  <div class="historyPlayback" id="talk-live-playback" hidden>
+    <p role="status"></p><audio controls></audio>
+  </div>
+  <section id="talk-history" aria-labelledby="historyTitle">
+    <div class="historyHeading"><h2 id="historyTitle"></h2><button type="button" id="historyRefresh"></button></div>
+    <p id="historyStatus" role="status"></p>
+    <div class="historyPicker" id="historyPicker" hidden>
+      <label><span id="historyDateLabel"></span><select id="historyDate"></select></label>
+      <label><span id="historySessionLabel"></span><select id="historySession"></select></label>
+    </div>
+    <div id="historyDetail" hidden>
+      <button id="historyPlayFull" type="button"></button>
+      <div class="historyPlayback" id="talk-saved-playback" hidden>
+        <p role="status"></p><audio controls></audio>
+      </div>
+      <div id="historyReport"></div>
+    </div>
+  </section>
+</section>

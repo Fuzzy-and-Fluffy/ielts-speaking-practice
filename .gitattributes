@@ -1,0 +1,2 @@
+*.cmd text eol=crlf
+licenses/* -text whitespace=-trailing-space,-blank-at-eof,cr-at-eol

@@ -1,0 +1,401 @@
+{
+  "season": "2026-09",
+  "sources": {
+    "gzOct14": {
+      "source": "Guangzhou Global Education",
+      "region": "Guangzhou, mainland China (Guangqinggong test centre)",
+      "date": "2026-10-14",
+      "dateKind": "exam",
+      "url": "https://m.guangzhou.gedu.org/contents/8429/380197.html"
+    },
+    "gzOct15": {
+      "source": "Guangzhou Global Education",
+      "region": "Guangzhou, mainland China (IDP)",
+      "date": "2026-10-15",
+      "dateKind": "exam",
+      "url": "https://m.guangzhou.gedu.org/contents/8429/380197.html"
+    },
+    "gzOct16": {
+      "source": "Guangzhou Global Education",
+      "region": "Guangzhou, mainland China (Guangdong University of Foreign Studies)",
+      "date": "2026-10-16",
+      "dateKind": "exam",
+      "url": "https://m.guangzhou.gedu.org/contents/8429/380197.html"
+    },
+    "gzOct17": {
+      "source": "Guangzhou Global Education",
+      "region": "Guangzhou, mainland China (Guangqinggong test centre)",
+      "date": "2026-10-17",
+      "dateKind": "exam",
+      "url": "https://m.guangzhou.gedu.org/contents/8429/380197.html"
+    },
+    "gzOct18": {
+      "source": "Guangzhou Global Education",
+      "region": "Guangzhou, mainland China (BC)",
+      "date": "2026-10-18",
+      "dateKind": "exam",
+      "url": "https://m.guangzhou.gedu.org/contents/8429/380197.html"
+    },
+    "gzNov11idp": {
+      "source": "Guangzhou Global Education",
+      "region": "Guangzhou, mainland China (IDP)",
+      "date": "2026-11-11",
+      "dateKind": "exam",
+      "url": "https://www.yeyulingfeng.com/a/1363560.html"
+    },
+    "gzNov12": {
+      "source": "Guangzhou Global Education",
+      "region": "Guangzhou, mainland China (IDP)",
+      "date": "2026-11-12",
+      "dateKind": "exam",
+      "url": "https://www.yeyulingfeng.com/a/1363560.html"
+    },
+    "gzNov15light": {
+      "source": "Guangzhou Global Education",
+      "region": "Guangzhou, mainland China (Guangdong Industry Polytechnic test centre)",
+      "date": "2026-11-15",
+      "dateKind": "exam",
+      "url": "https://www.yeyulingfeng.com/a/1363560.html"
+    }
+  },
+  "entries": [
+    {
+      "part": 1,
+      "title": "Work or studies",
+      "sources": [
+        "gzOct14",
+        "gzOct15",
+        "gzNov11idp",
+        "gzNov12"
+      ],
+      "questions": [
+        {
+          "text": "What would a visitor notice about an ordinary day at your workplace or school?",
+          "sources": [
+            "gzOct14",
+            "gzOct15",
+            "gzNov11idp",
+            "gzNov12"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "Which task this week held your attention the longest?",
+          "sources": [
+            "gzOct14",
+            "gzOct15",
+            "gzNov11idp",
+            "gzNov12"
+          ],
+          "wording": "adapted"
+        }
+      ]
+    },
+    {
+      "part": 1,
+      "title": "Tidiness",
+      "sources": [
+        "gzOct14"
+      ],
+      "questions": []
+    },
+    {
+      "part": 1,
+      "title": "Teachers",
+      "sources": [
+        "gzOct14"
+      ],
+      "questions": []
+    },
+    {
+      "part": 2,
+      "title": "Listening to an uninteresting conversation",
+      "sources": [
+        "gzOct14"
+      ],
+      "aliases": [
+        "sha256:0419820342e02950ee533ceaea989bc498e090a1750b91f4efe9e92dae9ca9df"
+      ],
+      "questions": [
+        {
+          "text": "What helps two generations find a subject they both enjoy discussing?",
+          "sources": [
+            "gzOct14"
+          ],
+          "wording": "adapted"
+        }
+      ]
+    },
+    {
+      "part": 1,
+      "title": "Your university subject",
+      "sources": [
+        "gzOct15"
+      ],
+      "questions": [
+        {
+          "text": "Which part of your course would you show to a new student first?",
+          "sources": [
+            "gzOct15"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What has surprised you about studying your subject?",
+          "sources": [
+            "gzOct15"
+          ],
+          "wording": "adapted"
+        }
+      ]
+    },
+    {
+      "part": 1,
+      "title": "Morning routines",
+      "sources": [
+        "gzOct15",
+        "gzNov11idp"
+      ],
+      "questions": [
+        {
+          "text": "What usually makes you decide to get out of bed earlier?",
+          "sources": [
+            "gzOct15",
+            "gzNov11idp"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "How does a busy morning change your first hour at home?",
+          "sources": [
+            "gzOct15",
+            "gzNov11idp"
+          ],
+          "wording": "adapted"
+        }
+      ]
+    },
+    {
+      "part": 1,
+      "title": "Listening to music",
+      "sources": [
+        "gzOct15"
+      ],
+      "questions": [
+        {
+          "text": "Which childhood memory comes back when you hear a particular song?",
+          "sources": [
+            "gzOct15"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "When does music change your energy level?",
+          "sources": [
+            "gzOct15"
+          ],
+          "wording": "adapted"
+        }
+      ]
+    },
+    {
+      "part": 2,
+      "title": "An exciting book you have read",
+      "sources": [
+        "gzOct15"
+      ],
+      "aliases": [
+        "sha256:9c3d91a4d2c248c225f66a5f969c4bf73de92e807335b7b5146344bf31748e36"
+      ],
+      "questions": [
+        {
+          "text": "What might persuade someone who normally watches films to try a novel?",
+          "sources": [
+            "gzOct15"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "How can a library find out what its readers want next?",
+          "sources": [
+            "gzOct15"
+          ],
+          "wording": "adapted"
+        }
+      ]
+    },
+    {
+      "part": 1,
+      "title": "Your home",
+      "sources": [
+        "gzOct16",
+        "gzNov11idp"
+      ],
+      "questions": [
+        {
+          "text": "How has your home changed since you first moved there?",
+          "sources": [
+            "gzOct16",
+            "gzNov11idp"
+          ],
+          "wording": "adapted"
+        }
+      ]
+    },
+    {
+      "part": 1,
+      "title": "Tiredness",
+      "sources": [
+        "gzOct16"
+      ],
+      "questions": []
+    },
+    {
+      "part": 1,
+      "title": "Advertisement",
+      "sources": [
+        "gzOct16",
+        "gzNov11idp"
+      ],
+      "questions": [
+        {
+          "text": "What makes you pause and look at an advertisement twice?",
+          "sources": [
+            "gzOct16",
+            "gzNov11idp"
+          ],
+          "wording": "adapted"
+        }
+      ]
+    },
+    {
+      "part": 2,
+      "title": "An older person you admire",
+      "sources": [
+        "gzOct16"
+      ],
+      "aliases": [
+        "sha256:8a5e15e594bfa1c9503abd596a8997f55da5044780b594c5975914aea8eabbdd"
+      ],
+      "questions": []
+    },
+    {
+      "part": 1,
+      "title": "Neighbours",
+      "sources": [
+        "gzOct17"
+      ],
+      "questions": [
+        {
+          "text": "When did you last have a conversation with someone who lives nearby?",
+          "sources": [
+            "gzOct17"
+          ],
+          "wording": "adapted"
+        }
+      ]
+    },
+    {
+      "part": 1,
+      "title": "Headphones",
+      "sources": [
+        "gzOct17"
+      ],
+      "questions": [
+        {
+          "text": "Where do you prefer headphones to playing sound out loud?",
+          "sources": [
+            "gzOct17"
+          ],
+          "wording": "adapted"
+        }
+      ]
+    },
+    {
+      "part": 2,
+      "title": "An advertisement featuring a celebrity",
+      "sources": [
+        "gzOct17"
+      ],
+      "aliases": [
+        "sha256:a723aacbcd744c92d32ab42e1280d534c98cfa31d9a2eec10b0ddbcdeb7ce011"
+      ],
+      "questions": [
+        {
+          "text": "When might hiring a famous person make an advertisement less convincing?",
+          "sources": [
+            "gzOct17"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "How do people decide whether a product deserves their money?",
+          "sources": [
+            "gzOct17"
+          ],
+          "wording": "adapted"
+        }
+      ]
+    },
+    {
+      "part": 1,
+      "title": "Singing",
+      "sources": [
+        "gzOct18"
+      ],
+      "questions": []
+    },
+    {
+      "part": 1,
+      "title": "Public gardens and parks",
+      "sources": [
+        "gzOct18",
+        "gzNov15light"
+      ],
+      "questions": [
+        {
+          "text": "What would you bring along for an afternoon in a public garden?",
+          "sources": [
+            "gzOct18",
+            "gzNov15light"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "Which local park would you show a visitor first?",
+          "sources": [
+            "gzOct18",
+            "gzNov15light"
+          ],
+          "wording": "adapted"
+        }
+      ]
+    },
+    {
+      "part": 2,
+      "title": "Someone who grows plants",
+      "sources": [
+        "gzOct18"
+      ],
+      "aliases": [
+        "sha256:318ab054265c43fb9c06dbfda276113ce10d730683a5bf9f914b215aff1ae624"
+      ],
+      "questions": [
+        {
+          "text": "What responsibilities could a school garden give children?",
+          "sources": [
+            "gzOct18"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What might encourage someone with a small flat to try growing food?",
+          "sources": [
+            "gzOct18"
+          ],
+          "wording": "adapted"
+        }
+      ]
+    }
+  ]
+}

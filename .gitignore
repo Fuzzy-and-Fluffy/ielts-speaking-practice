@@ -1,0 +1,11 @@
+/studio-bank.js
+__pycache__/
+*.pyc
+*.msi
+*.wav
+*.webm
+*.mp3
+*.sqlite*
+.env
+/.venv/
+/build/
