@@ -364,7 +364,7 @@ function appendPreparation(container, part, texts, topic) {
   const value = available.some(text => PracticeProgress.status(part, text) !== "prepared");
   const label = topic ? (value ? t("Prepare this topic", "标记整组已准备") : t("Clear topic preparation", "取消整组准备")) :
     (value ? t("Mark as prepared", "标记已准备") : t("Clear preparation", "取消准备"));
-  const button = textElement("button", label, "libraryParent");
+  const button = textElement("button", label, "practicePrepare");
   button.type = "button";
   button.dataset.preparation = topic ? "topic" : "question";
   button.setAttribute("aria-label", label + " · " + (topic || texts[0]));
