@@ -17,7 +17,7 @@ const scenario = {
   },
   examinerLines: () => ["Let's talk about music.", "What music do you enjoy?"],
   discussionQuestions: () => ["How has music changed?", "Why do styles change?", "What are the benefits?"],
-  clockUpdate() {},
+  clockUpdate() {}, markCurrentPractice() { scenario.practiceMarks++; }, practiceMarks: 0,
   ExaminerAudio: {stop() {}}, LiveExaminer: {speak: turn => turns.push(turn), cancel() {}, stop() {}}
 };
 scenario.performance = {now: () => scenario.now};
@@ -33,8 +33,10 @@ reader.read();
 assert.equal(last().text, "Let's talk about music. What music do you enjoy?");
 scenario.now += 500; // Establishing the connection is outside the interview time.
 last().onState("speaking");
+assert.equal(scenario.practiceMarks, 0, "Connecting and reading do not yet count as a turn");
 scenario.now += 300;
 last().onState("done");
+assert.equal(scenario.practiceMarks, 1, "The completed examiner prompt opens the learner's practice turn");
 scenario.now += 1300;
 assert.equal(typeof last().onRepeat, "function", "Candidate must be able to request a spoken repetition");
 last().onState("checking");
