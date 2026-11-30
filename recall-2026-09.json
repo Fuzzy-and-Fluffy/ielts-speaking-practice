@@ -1,0 +1,892 @@
+{
+  "season": "2026-09",
+  "updated": "2026-11-29",
+  "wording": "Original practice questions based on mainland Chinese topic reports. The prompts, cue points and discussion questions are practice wording.",
+  "reports": {
+    "gzOct15": {
+      "region": "Guangzhou, mainland China (IDP)",
+      "period": "15 October 2026",
+      "kind": "Guangzhou Global Education's compilation of candidate recollections",
+      "source": "Guangzhou Global Education",
+      "date": "2026-10-15",
+      "dateKind": "exam",
+      "url": "https://m.guangzhou.gedu.org/contents/8429/380197.html"
+    },
+    "gzOct17": {
+      "region": "Guangzhou, mainland China (Guangqinggong test centre)",
+      "period": "17 October 2026",
+      "kind": "Guangzhou Global Education's compilation of candidate recollections",
+      "source": "Guangzhou Global Education",
+      "date": "2026-10-17",
+      "dateKind": "exam",
+      "url": "https://m.guangzhou.gedu.org/contents/8429/380197.html"
+    },
+    "gzNov8": {
+      "region": "Guangzhou, mainland China (BC)",
+      "period": "8 November 2026",
+      "kind": "Guangzhou Global Education's compilation of candidate recollections, republished 16 November",
+      "source": "Guangzhou Global Education",
+      "date": "2026-11-08",
+      "dateKind": "exam",
+      "url": "https://www.yeyulingfeng.com/a/1363560.html"
+    },
+    "gzNov11idp": {
+      "region": "Guangzhou, mainland China (IDP)",
+      "period": "11 November 2026",
+      "kind": "Guangzhou Global Education's compilation of candidate recollections, republished 16 November",
+      "source": "Guangzhou Global Education",
+      "date": "2026-11-11",
+      "dateKind": "exam",
+      "url": "https://www.yeyulingfeng.com/a/1363560.html"
+    },
+    "gzNov11bc": {
+      "region": "Guangzhou, mainland China (BC)",
+      "period": "11 November 2026",
+      "kind": "Guangzhou Global Education's compilation of candidate recollections, republished 16 November",
+      "source": "Guangzhou Global Education",
+      "date": "2026-11-11",
+      "dateKind": "exam",
+      "url": "https://www.yeyulingfeng.com/a/1363560.html"
+    },
+    "gzNov12": {
+      "region": "Guangzhou, mainland China (IDP)",
+      "period": "12 November 2026",
+      "kind": "Guangzhou Global Education's compilation of candidate recollections, republished 16 November",
+      "source": "Guangzhou Global Education",
+      "date": "2026-11-12",
+      "dateKind": "exam",
+      "url": "https://www.yeyulingfeng.com/a/1363560.html"
+    },
+    "gzNov15": {
+      "region": "Guangzhou, mainland China (South China University of Technology)",
+      "period": "15 November 2026",
+      "kind": "Guangzhou Global Education's compilation of candidate recollections, republished 16 November",
+      "source": "Guangzhou Global Education",
+      "date": "2026-11-15",
+      "dateKind": "exam",
+      "url": "https://www.yeyulingfeng.com/a/1363560.html"
+    },
+    "shishi": {
+      "region": "Mainland China; city unspecified",
+      "period": "September–December 2026 list, revised 12 October",
+      "kind": "ShiShi AP Center's compilation of mainland topics",
+      "source": "ShiShi AP Center",
+      "date": "2026-10-12",
+      "dateKind": "updated",
+      "url": "https://shishiapcs.github.io/esl-speaking-ielts-topics-september-to-december-2026/"
+    },
+    "joe": {
+      "region": "Mainland China; city unspecified",
+      "period": "September–December 2026 list, updated 21 September",
+      "kind": "Joe Speaking, Mainland China section",
+      "source": "Joe Speaking",
+      "date": "2026-09-21",
+      "dateKind": "updated",
+      "url": "https://joespeaking.com/zh-CN/ielts-speaking-questions/2026-sep-dec"
+    },
+    "xdf": {
+      "region": "Mainland China; city unspecified",
+      "period": "September–December 2026 list",
+      "kind": "New Oriental's list of mainland speaking topics",
+      "source": "New Oriental",
+      "date": "2026-09-11",
+      "dateKind": "published",
+      "url": "https://mtoutiao.xdf.cn/ielts/202609/15384038.html"
+    },
+    "xhs6b0aa65a000000002b025fcd": {
+      "region": "Zhengzhou, mainland China (Zhengzhou University of Aeronautics)",
+      "period": "2026-11-28",
+      "kind": "First-person candidate recollection on Xiaohongshu",
+      "source": "RedNote candidate report",
+      "date": "2026-11-28",
+      "dateKind": "exam",
+      "pool": "zhengzhou",
+      "url": "https://www.rednote.com/discovery/item/6b0aa65a000000002b025fcd"
+    },
+    "xhs6b0a91d2000000001803a178": {
+      "region": "Zhengzhou, mainland China (Zhengzhou University of Aeronautics)",
+      "period": "2026-11-28",
+      "kind": "First-person candidate recollection on Xiaohongshu",
+      "source": "RedNote candidate report",
+      "date": "2026-11-28",
+      "dateKind": "exam",
+      "pool": "zhengzhou",
+      "url": "https://www.rednote.com/discovery/item/6b0a91d2000000001803a178"
+    },
+    "xhs6b0a4852000000002b03ebe5": {
+      "region": "Zhengzhou, mainland China (Zhengzhou University of Aeronautics)",
+      "period": "2026-11-27",
+      "kind": "First-person candidate recollection on Xiaohongshu",
+      "source": "RedNote candidate report",
+      "date": "2026-11-27",
+      "dateKind": "exam",
+      "pool": "zhengzhou",
+      "url": "https://www.rednote.com/discovery/item/6b0a4852000000002b03ebe5"
+    },
+    "xhs6b0a52c2000000001b01e9d4": {
+      "region": "Zhengzhou, mainland China (Zhengzhou University of Light Industry)",
+      "period": "2026-11-28",
+      "kind": "First-person candidate recollection on Xiaohongshu",
+      "source": "RedNote candidate report",
+      "date": "2026-11-28",
+      "dateKind": "exam",
+      "pool": "zhengzhou",
+      "url": "https://www.rednote.com/discovery/item/6b0a52c2000000001b01e9d4"
+    },
+    "xhs6b0a3c83000000002c00eb02": {
+      "region": "Zhengzhou, mainland China (BC; exact centre unspecified)",
+      "period": "2026-11-28",
+      "kind": "First-person candidate recollection on Xiaohongshu",
+      "source": "RedNote candidate report",
+      "date": "2026-11-28",
+      "dateKind": "exam",
+      "pool": "zhengzhou",
+      "url": "https://www.rednote.com/discovery/item/6b0a3c83000000002c00eb02"
+    },
+    "xhs6afbe2c6000000002a028848": {
+      "region": "Zhengzhou, mainland China (IDP)",
+      "period": "2026-11-17",
+      "kind": "First-person candidate recollection on Xiaohongshu",
+      "source": "RedNote candidate report",
+      "date": "2026-11-17",
+      "dateKind": "exam",
+      "pool": "zhengzhou",
+      "url": "https://www.rednote.com/discovery/item/6afbe2c6000000002a028848"
+    },
+    "xhs6afea09c000000001803b09f": {
+      "region": "Zhengzhou, mainland China (IDP)",
+      "period": "2026-11-19",
+      "kind": "First-person candidate recollection on Xiaohongshu",
+      "source": "RedNote candidate report",
+      "date": "2026-11-19",
+      "dateKind": "exam",
+      "pool": "zhengzhou",
+      "url": "https://www.rednote.com/discovery/item/6afea09c000000001803b09f"
+    },
+    "xhs6af9dbaa000000002a0133df": {
+      "region": "Zhengzhou, mainland China (Zhengzhou University of Aeronautics)",
+      "period": "2026-11-14",
+      "kind": "First-person candidate recollection on Xiaohongshu",
+      "source": "RedNote candidate report",
+      "date": "2026-11-14",
+      "dateKind": "exam",
+      "pool": "zhengzhou",
+      "url": "https://www.rednote.com/discovery/item/6af9dbaa000000002a0133df"
+    },
+    "xhs6af9e7e5000000001803b8b7": {
+      "region": "Zhengzhou, mainland China (Zhengzhou University of Aeronautics)",
+      "period": "2026-11-15",
+      "kind": "First-person candidate recollection on Xiaohongshu",
+      "source": "RedNote candidate report",
+      "date": "2026-11-15",
+      "dateKind": "exam",
+      "pool": "zhengzhou",
+      "url": "https://www.rednote.com/discovery/item/6af9e7e5000000001803b8b7"
+    },
+    "xhs6ae6b7080000000006021a94": {
+      "region": "Zhengzhou, mainland China (Zhengzhou University of Light Industry)",
+      "period": "2026-11-01",
+      "kind": "First-person candidate recollection on Xiaohongshu",
+      "source": "RedNote candidate report",
+      "date": "2026-11-01",
+      "dateKind": "exam",
+      "pool": "zhengzhou",
+      "url": "https://www.rednote.com/discovery/item/6ae6b7080000000006021a94"
+    },
+    "xhs6aed567f000000002b00ef5b": {
+      "region": "Zhengzhou, mainland China (Zhengzhou University of Light Industry)",
+      "period": "2026-11-06",
+      "kind": "First-person candidate recollection on Xiaohongshu",
+      "source": "RedNote candidate report",
+      "date": "2026-11-06",
+      "dateKind": "exam",
+      "pool": "zhengzhou",
+      "url": "https://www.rednote.com/discovery/item/6aed567f000000002b00ef5b"
+    },
+    "xhs6aed639500000000090109bc": {
+      "region": "Zhengzhou, mainland China (IDP)",
+      "period": "2026-11-06",
+      "kind": "First-person candidate recollection on Xiaohongshu",
+      "source": "RedNote candidate report",
+      "date": "2026-11-06",
+      "dateKind": "exam",
+      "pool": "zhengzhou",
+      "url": "https://www.rednote.com/discovery/item/6aed639500000000090109bc"
+    },
+    "xhs6b0a3441000000002301292f": {
+      "region": "Beijing, mainland China (Renmin University of China)",
+      "period": "2026-11-28",
+      "kind": "First-person candidate recollection on Xiaohongshu",
+      "source": "RedNote candidate report",
+      "date": "2026-11-28",
+      "dateKind": "exam",
+      "pool": "china",
+      "url": "https://www.rednote.com/discovery/item/6b0a3441000000002301292f"
+    },
+    "xhs6b08de38000000002a02ef30": {
+      "region": "Hangzhou, mainland China (IDP)",
+      "period": "2026-11-27",
+      "kind": "First-person candidate recollection on Xiaohongshu",
+      "source": "RedNote candidate report",
+      "date": "2026-11-27",
+      "dateKind": "exam",
+      "pool": "china",
+      "url": "https://www.rednote.com/discovery/item/6b08de38000000002a02ef30"
+    },
+    "xhs6b0a24c5000000002303d7e2": {
+      "region": "Shandong, mainland China (city and centre unspecified)",
+      "period": "2026-11-28",
+      "kind": "First-person candidate recollection on Xiaohongshu",
+      "source": "RedNote candidate report",
+      "date": "2026-11-28",
+      "dateKind": "exam",
+      "pool": "china",
+      "url": "https://www.rednote.com/discovery/item/6b0a24c5000000002303d7e2"
+    },
+    "xhs6b0a51b80000000026026022": {
+      "region": "Nanjing, mainland China (IDP)",
+      "period": "2026-11-28",
+      "kind": "First-person candidate recollection on Xiaohongshu",
+      "source": "RedNote candidate report",
+      "date": "2026-11-28",
+      "dateKind": "exam",
+      "pool": "china",
+      "url": "https://www.rednote.com/discovery/item/6b0a51b80000000026026022"
+    },
+    "andrewSept": {
+      "region": "Mainland China; city unspecified",
+      "period": "September–December 2026 list, updated 3 September",
+      "kind": "Andrew's Open English Forum seasonal list tagged for mainland China",
+      "source": "Andrew's Open English Forum",
+      "date": "2026-09-03",
+      "dateKind": "updated",
+      "url": "https://www.engopen.art/ielts/ielts-speaking-questions"
+    }
+  },
+  "part1": [
+    {
+      "topic": "Your home",
+      "report": "gzNov11idp",
+      "questions": [
+        "Which room would you show a visitor first?",
+        "Where at home do you usually spend a quiet evening?",
+        "What is one thing you would change about the place you live?",
+        "What do you remember most about your childhood home?",
+        "How long have you been living in your present home?",
+        "Would you like to move somewhere else in the next few years?"
+      ]
+    },
+    {
+      "topic": "Work or studies",
+      "report": "gzNov11idp",
+      "questions": [
+        "What takes up most of your time on a typical weekday?",
+        "Which part of your work or studies do you look forward to?",
+        "Who do you usually turn to when you need help with a task?",
+        "What would you like to do differently next year?"
+      ]
+    },
+    {
+      "topic": "Opportunities",
+      "report": "gzNov8",
+      "questions": [
+        "Have you had the chance to try something new recently?",
+        "Who tells you about opportunities you might enjoy?",
+        "Do you usually say yes straight away when a chance comes up?",
+        "Is there an opportunity you wish you had taken?"
+      ]
+    },
+    {
+      "topic": "Keeping in touch online",
+      "report": "gzNov15",
+      "questions": [
+        "Which social media features do you use to keep up with friends?",
+        "What kinds of updates do you enjoy seeing?",
+        "Do you ever take a break from social media?",
+        "Has the way you use social media changed over time?"
+      ]
+    },
+    {
+      "topic": "Neighbours",
+      "report": "gzOct17",
+      "questions": [
+        "When do you usually see your neighbours?",
+        "What did you first talk about with someone who lives nearby?",
+        "Have you ever helped a neighbour with something small?",
+        "How well did you know your neighbours when you were younger?"
+      ]
+    },
+    {
+      "topic": "Your neighbourhood",
+      "report": "gzNov12",
+      "questions": [
+        "Where do you go most often in your neighbourhood?",
+        "How do you usually get around your area?",
+        "What do you hear outside on a typical evening?",
+        "What would make the area more pleasant to live in?"
+      ]
+    },
+    {
+      "topic": "Your hometown",
+      "report": "shishi",
+      "questions": [
+        "How would you introduce your hometown to someone your age?",
+        "What place there reminds you most of your childhood?",
+        "Who would you take with you on a visit to your hometown?",
+        "What has changed there since you were little?"
+      ]
+    },
+    {
+      "topic": "Your city",
+      "report": "shishi",
+      "questions": [
+        "What is your city known for?",
+        "Which part of the city would you show a visitor first?",
+        "When does the city feel busiest to you?",
+        "How easy is it for you to travel from one side of the city to the other?"
+      ]
+    },
+    {
+      "topic": "Listening to music",
+      "report": "gzOct15",
+      "questions": [
+        "When do you most enjoy putting on some music?",
+        "How do you usually discover a song you like?",
+        "What music do you remember hearing when you were little?",
+        "Is there a song that can change your mood quickly?"
+      ]
+    },
+    {
+      "topic": "Flowers and plants",
+      "report": "xdf",
+      "questions": [
+        "Is there a plant you often notice on your way out?",
+        "Do you have a favourite flower?",
+        "When did you last give someone flowers or receive some?",
+        "Would you like to try growing something yourself?"
+      ]
+    },
+    {
+      "topic": "Your university subject",
+      "report": "xhs6b0a52c2000000001b01e9d4",
+      "questions": [
+        "What subject are you studying at university?",
+        "What do you find most interesting about that subject?",
+        "Which part of your subject do you enjoy least?",
+        "Would you like to study a different subject in the future?"
+      ]
+    },
+    {
+      "topic": "Animals in everyday life",
+      "report": "xhs6b0a24c5000000002303d7e2",
+      "questions": [
+        "What animals do you often see near your home?",
+        "Was there an animal you particularly liked as a child?",
+        "Do you enjoy spending time around animals?",
+        "Is there an animal you would like to learn more about?"
+      ]
+    },
+    {
+      "topic": "Everyday food",
+      "report": "andrewSept",
+      "questions": [
+        "What do you usually eat when you have very little time?",
+        "Which dish do you look forward to having at home?",
+        "Have your tastes changed much since childhood?",
+        "If a visitor joined you for lunch, what would you order for them?"
+      ]
+    },
+    {
+      "topic": "Keeping pets",
+      "report": "andrewSept",
+      "questions": [
+        "What would you need to think about before bringing a pet home?",
+        "Did you ever look after a pet when you were younger?",
+        "Would a pet fit into your routine at the moment?",
+        "Who would you ask to look after a pet if you went away?"
+      ]
+    },
+    {
+      "topic": "Reading for pleasure",
+      "report": "andrewSept",
+      "questions": [
+        "What do you pick up to read when you have a free evening?",
+        "Where do you find it easiest to settle down with a book?",
+        "How do you decide whether to keep reading after the first few pages?",
+        "Has anyone recommended something you ended up enjoying?"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "title": "News from your area",
+      "prompt": "Talk about a recent event in your area that got people talking.",
+      "bridge": "the local event you described",
+      "report": "shishi",
+      "bullets": [
+        "What happened and where",
+        "How you first heard about it",
+        "What people around you said",
+        "Why it mattered to the community"
+      ],
+      "discussion": [
+        "What makes a local story worth reporting?",
+        "Why might neighbours tell different versions of the same event?",
+        "How can residents check whether a story circulating online is accurate?",
+        "What happens to a town when it loses its local newspaper?"
+      ]
+    },
+    {
+      "title": "An exciting book",
+      "prompt": "Tell me about a book that you found hard to put down.",
+      "bridge": "the book you found exciting",
+      "report": "gzOct15",
+      "bullets": [
+        "How you came across it",
+        "What sort of book it was",
+        "Which part held your attention",
+        "Who else might enjoy reading it and why"
+      ],
+      "discussion": [
+        "Why does the same book excite one reader and bore another?",
+        "How do reading aloud and reading silently affect enjoyment?",
+        "Should children choose all their own reading at school?",
+        "How might libraries encourage people who rarely read for pleasure?"
+      ]
+    },
+    {
+      "title": "A problem with technology",
+      "prompt": "Describe an occasion when a device failed to do what you needed.",
+      "bridge": "the problem you had with a device",
+      "report": "shishi",
+      "bullets": [
+        "What you were trying to do",
+        "What went wrong",
+        "How you dealt with the problem",
+        "What you would do differently next time"
+      ],
+      "discussion": [
+        "Why do some people try to fix technical problems themselves?",
+        "When should a business offer help from a person?",
+        "How can a city keep services accessible during a technical breakdown?",
+        "What should people learn before they start relying on a new device?"
+      ]
+    },
+    {
+      "title": "A home you enjoy visiting",
+      "prompt": "Describe a home you like visiting but would find difficult to live in.",
+      "bridge": "the home you like visiting",
+      "report": "shishi",
+      "bullets": [
+        "Whose home it is",
+        "When you usually visit",
+        "What you enjoy while you are there",
+        "What would be difficult about living there"
+      ],
+      "discussion": [
+        "Why might a house appeal to a visitor more than to a resident?",
+        "How do people's housing needs change over a lifetime?",
+        "What are the benefits of having several generations under one roof?",
+        "Which features of new homes should town planners pay more attention to?"
+      ]
+    },
+    {
+      "title": "Someone with healthy habits",
+      "prompt": "Tell me about someone you know who follows a healthy daily routine.",
+      "bridge": "the person and their routine",
+      "report": "gzNov8",
+      "bullets": [
+        "How you know this person",
+        "Which habits you have noticed",
+        "How they fit these habits into a busy day",
+        "Which part of their routine interests you most"
+      ],
+      "discussion": [
+        "How does a person's working day affect their health habits?",
+        "How do young people stay active when outdoor space is limited?",
+        "What makes it easier for people to keep a new habit?",
+        "How might a school timetable affect students' chances to rest?",
+        "How do the ways young people stay healthy today compare with what their parents did at the same age?",
+        "How might stress affect both the body and the mood of a young person?"
+      ]
+    },
+    {
+      "title": "Someone who grows plants",
+      "prompt": "Describe someone you know who grows plants at home or in a garden.",
+      "bridge": "the person who grows plants",
+      "report": "gzNov11bc",
+      "bullets": [
+        "Where this person grows things",
+        "What they have planted there",
+        "Something you have seen them do to look after a plant",
+        "Why growing plants seems to suit them"
+      ],
+      "discussion": [
+        "Why do some people grow food even when it is easy to buy?",
+        "What could a child learn from looking after a plant over several months?",
+        "How can residents grow things in a crowded city?",
+        "What would make a shared garden worth maintaining?"
+      ]
+    },
+    {
+      "title": "Waiting for a reply",
+      "prompt": "Describe a time you sent a message and waited a long time for an answer.",
+      "bridge": "the reply you waited for",
+      "report": "gzNov11bc",
+      "bullets": [
+        "Who you contacted and why",
+        "What answer you were hoping for",
+        "What you did while you waited",
+        "How the delay affected you"
+      ],
+      "discussion": [
+        "Why do people expect a quick response to some messages?",
+        "How should people handle messages from work during their time off?",
+        "When is a conversation easier by phone than by text?",
+        "What should an organisation do if it cannot answer a customer's question immediately?"
+      ]
+    },
+    {
+      "title": "A friend from childhood",
+      "prompt": "Talk about someone you were friends with when you were a child.",
+      "bridge": "your childhood friend",
+      "report": "shishi",
+      "bullets": [
+        "Where you first spent time together",
+        "What you both liked to do",
+        "A memory that shows what your friend was like",
+        "How you feel about that friendship now"
+      ],
+      "discussion": [
+        "Why do children sometimes become friends very quickly?",
+        "What makes it hard to keep a friendship after moving away?",
+        "How do adults and children choose whom to spend time with?",
+        "What can a school do to help a new pupil make friends?"
+      ]
+    },
+    {
+      "title": "A place you found boring",
+      "prompt": "Talk about a place you visited where you soon lost interest.",
+      "bridge": "the place you visited",
+      "report": "shishi",
+      "bullets": [
+        "Why you went there",
+        "What you expected to find",
+        "What you did during the visit",
+        "Why the experience did not hold your attention"
+      ],
+      "discussion": [
+        "Why can two visitors have very different reactions to the same place?",
+        "Who should decide what gets displayed in a public museum?",
+        "How can attractions appeal to visitors of different ages?",
+        "Do online reviews make people more or less willing to explore unfamiliar places?"
+      ]
+    },
+    {
+      "title": "A place to recommend",
+      "prompt": "Tell me about somewhere you have travelled that you would recommend to another person.",
+      "bridge": "your recommendation",
+      "report": "shishi",
+      "bullets": [
+        "Where you went and when",
+        "What you remember doing there",
+        "Who would enjoy visiting it",
+        "What you would suggest they do first"
+      ],
+      "discussion": [
+        "Whose travel recommendations do people put most trust in?",
+        "How can a sudden rise in visitors change life for local residents?",
+        "When would a guide be useful to someone travelling within their own country?",
+        "How could a town attract visitors outside its busiest season?"
+      ]
+    },
+    {
+      "title": "A long-term ambition",
+      "prompt": "Describe a goal you hope to reach over the next few years.",
+      "bridge": "your long-term goal",
+      "report": "shishi",
+      "bullets": [
+        "What you want to achieve",
+        "When you first wanted to do it",
+        "What steps it might take",
+        "How you would know you had succeeded"
+      ],
+      "discussion": [
+        "What makes a long-term aim easier to keep in mind?",
+        "How can a teacher help students set realistic goals?",
+        "When might it be sensible to let go of an ambition?",
+        "How do expectations from other people influence career choices?"
+      ]
+    },
+    {
+      "title": "Changing your opinion",
+      "prompt": "Tell me about a time you changed your mind about something that mattered to you.",
+      "bridge": "the opinion you reconsidered",
+      "report": "shishi",
+      "bullets": [
+        "What you believed at first",
+        "What made you look at it again",
+        "What you came to think instead",
+        "How that change affected something you did"
+      ],
+      "discussion": [
+        "What makes people willing to reconsider a strongly held belief?",
+        "How can a discussion stay friendly when people disagree?",
+        "Why might seeing something first-hand be more persuasive than reading about it?",
+        "When should someone in a position of responsibility explain a change of mind publicly?"
+      ]
+    },
+    {
+      "title": "A recent change you made",
+      "prompt": "Talk about a change you have recently made in your own life.",
+      "bridge": "the change you made",
+      "report": "shishi",
+      "bullets": [
+        "What you used to do",
+        "Why you wanted something different",
+        "What the first few days were like",
+        "What effect the change has had so far"
+      ],
+      "discussion": [
+        "Why are some small changes harder to keep up than large ones?",
+        "What helps people adjust when their workplace changes?",
+        "How should a school explain a change to its rules?",
+        "What can communities learn from trying a change for a short time first?"
+      ]
+    },
+    {
+      "title": "Helping someone solve a problem",
+      "prompt": "Describe an occasion when you helped someone work through a problem.",
+      "bridge": "the problem you helped with",
+      "report": "shishi",
+      "bullets": [
+        "Who needed help",
+        "How you found out what the difficulty was",
+        "What you tried together",
+        "What difference your help made"
+      ],
+      "discussion": [
+        "How can you tell when someone wants advice?",
+        "Which problems are easier to solve with a group?",
+        "When should a teacher let a student struggle with a problem for a while?",
+        "What might discourage people from asking for help at work?"
+      ]
+    },
+    {
+      "title": "An interview you watched",
+      "prompt": "Describe an interview you watched in which a well-known person was answering questions.",
+      "bridge": "the interview you watched",
+      "report": "shishi",
+      "bullets": [
+        "Where you watched the interview",
+        "Why you were curious about the guest",
+        "What you remember the guest saying",
+        "How the interview affected your impression of them"
+      ],
+      "discussion": [
+        "What makes a question interesting to an audience?",
+        "How do live interviews differ from edited ones?",
+        "What makes viewers trust or doubt an interviewer's account?",
+        "How much privacy should a public figure expect in an interview?"
+      ]
+    },
+    {
+      "title": "Waiting for a special occasion",
+      "prompt": "Tell me about a time when you had to wait for something special to happen.",
+      "bridge": "the occasion you waited for",
+      "report": "joe",
+      "bullets": [
+        "What you were looking forward to",
+        "Why there was a wait",
+        "How you spent the time beforehand",
+        "What it felt like when the moment arrived"
+      ],
+      "discussion": [
+        "Why can looking forward to something be enjoyable?",
+        "What affects how long a wait feels?",
+        "How do people learn to be patient?",
+        "How should organisers keep people informed when an event is delayed?"
+      ]
+    },
+    {
+      "title": "A clever solution",
+      "prompt": "Talk about someone who found an inventive way around a problem.",
+      "bridge": "the solution you described",
+      "report": "joe",
+      "bullets": [
+        "Who the person was",
+        "What was getting in the way",
+        "What they did with the resources available",
+        "What struck you about their idea"
+      ],
+      "discussion": [
+        "When does experience help people find a fresh solution?",
+        "How can a team make it easier for quieter members to suggest ideas?",
+        "What might children learn from solving a problem in more than one way?",
+        "How should an organisation decide whether an unusual idea is worth trying?"
+      ]
+    },
+    {
+      "title": "Someone in the public eye",
+      "report": "xhs6b0a4852000000002b03ebe5",
+      "prompt": "Describe someone who is well known to the public.",
+      "bridge": "the well-known person you described",
+      "bullets": [
+        "Who the person is",
+        "What they are known for",
+        "When you first heard about them",
+        "What interests you about them"
+      ],
+      "discussion": [
+        "What advantages can public attention bring a person?",
+        "What can become difficult when someone is recognised everywhere?",
+        "How might being well known affect someone's family life?",
+        "Why might a person prefer to keep their achievements private?"
+      ]
+    },
+    {
+      "title": "A disappointing film-viewing experience",
+      "report": "xhs6b0a3441000000002301292f",
+      "prompt": "Tell me about an occasion when you did not enjoy watching a film.",
+      "bridge": "the experience of watching a film you described",
+      "bullets": [
+        "When it happened",
+        "Where you watched the film",
+        "Who was with you",
+        "Why you did not enjoy the experience"
+      ],
+      "discussion": [
+        "How can a film introduce viewers to a culture they know little about?",
+        "In what ways can watching films encourage creativity?",
+        "How might people from different backgrounds respond to the same film?",
+        "What might a viewer learn from a film they did not enjoy?"
+      ]
+    },
+    {
+      "title": "Technology you would like to own",
+      "prompt": "Apart from a phone, what piece of technology would you most like to own?",
+      "bridge": "the device you chose",
+      "report": "xdf",
+      "bullets": [
+        "What the device is",
+        "Where you first saw it in use",
+        "What you would try doing with it",
+        "Why having one of your own would matter to you"
+      ],
+      "discussion": [
+        "When does it make more sense to borrow a device than to buy it?",
+        "What can a shop demonstration tell a customer that a review cannot?",
+        "How might the cost of equipment affect who gets to learn a skill?",
+        "What would persuade people to keep an older device for another year?"
+      ]
+    },
+    {
+      "title": "An app you use",
+      "prompt": "Talk about an app or computer program that you use for a particular task.",
+      "bridge": "the software you use",
+      "report": "xdf",
+      "bullets": [
+        "Which task you use it for",
+        "How you discovered the program",
+        "How you did the task before you had it",
+        "What you would change about the program if you could"
+      ],
+      "discussion": [
+        "What helps someone feel confident using unfamiliar software?",
+        "Which routine tasks are still easier to do without an app?",
+        "How should a developer decide which features to remove?",
+        "What should people consider before giving an app access to their location?"
+      ]
+    },
+    {
+      "title": "A place you dislike visiting regularly",
+      "prompt": "Tell me about somewhere you often have to go even though you dislike being there.",
+      "bridge": "the place you visit regularly",
+      "report": "xdf",
+      "bullets": [
+        "Where it is",
+        "What takes you there so often",
+        "What bothers you while you are there",
+        "How you make those visits more bearable"
+      ],
+      "discussion": [
+        "What makes a waiting room more comfortable?",
+        "How could a public office find out what visitors find difficult?",
+        "Which services still need a place people can visit in person?",
+        "How should a town decide which public building to improve first?"
+      ]
+    },
+    {
+      "title": "An environmental law already in force",
+      "prompt": "Talk about a law that is already in force to protect the environment.",
+      "bridge": "the environmental law you described",
+      "report": "shishi",
+      "bullets": [
+        "What the law requires",
+        "Where it applies",
+        "How you first noticed it in everyday life",
+        "What difference you think it has made"
+      ],
+      "discussion": [
+        "Why are some environmental rules easier to follow than others?",
+        "How could a town measure whether a rule has reduced waste?",
+        "When might advice work better than a fine?",
+        "How can a government help small businesses adapt to an environmental law?"
+      ]
+    },
+    {
+      "title": "Your ideal job",
+      "prompt": "What job would you choose if you could build a career around work you really enjoy?",
+      "bridge": "the job you would choose",
+      "report": "andrewSept",
+      "bullets": [
+        "What the job involves",
+        "Where or with whom you would work",
+        "Which part of the work would suit you",
+        "What you would still need to learn"
+      ],
+      "discussion": [
+        "Why do people sometimes change their idea of a good job after they start working?",
+        "What can a short work placement teach that a job description cannot?",
+        "How do family expectations influence career choices?",
+        "What makes a job worth staying in when it pays less than another one?"
+      ]
+    },
+    {
+      "title": "A famous person you would like to meet",
+      "prompt": "Tell me about a well-known person you would like to meet in person.",
+      "bridge": "the person you would like to meet",
+      "report": "andrewSept",
+      "bullets": [
+        "Who you have in mind",
+        "How you came to know about their work",
+        "What you would ask or do if you met",
+        "Why that meeting would be memorable"
+      ],
+      "discussion": [
+        "Why are some public figures more approachable than others?",
+        "What can young people learn from meeting someone they admire?",
+        "How can the image of a famous person differ from their everyday life?",
+        "When should the public respect a well-known person's privacy?"
+      ]
+    },
+    {
+      "title": "A time you could not use your phone",
+      "prompt": "Describe an occasion when you were not allowed to use your phone.",
+      "bridge": "the occasion when you put your phone away",
+      "report": "andrewSept",
+      "bullets": [
+        "Where you were",
+        "Why phone use was restricted",
+        "What you did while your phone was put away",
+        "How the restriction affected the experience"
+      ],
+      "discussion": [
+        "Which places benefit most from having a rule about phones?",
+        "How can someone ask others to put their phones away politely?",
+        "When should a phone rule allow for exceptions?",
+        "How has being reachable all day changed what people expect from one another?"
+      ]
+    }
+  ]
+}

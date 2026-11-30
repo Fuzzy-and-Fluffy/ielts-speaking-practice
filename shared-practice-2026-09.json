@@ -1,0 +1,1085 @@
+{
+  "season": "2026-09",
+  "sources": {
+    "ww": {
+      "source": "Wondering Works practice",
+      "region": "",
+      "date": "2026-11-30",
+      "dateKind": "practice",
+      "url": "https://github.com/Fuzzy-and-Fluffy/ielts-speaking-practice"
+    },
+    "joe": {
+      "source": "Joe Speaking",
+      "region": "Mainland China",
+      "date": "2026-09-21",
+      "dateKind": "updated",
+      "url": "https://joespeaking.com/zh-CN/ielts-speaking-questions/2026-sep-dec"
+    },
+    "shishi": {
+      "source": "ShiShi AP Center",
+      "region": "Mainland China",
+      "date": "2026-10-12",
+      "dateKind": "updated",
+      "url": "https://shishiapcs.github.io/esl-speaking-ielts-topics-september-to-december-2026/"
+    },
+    "zip": {
+      "source": "Zip IELTS",
+      "region": "Mainland China",
+      "date": "2026-09-25",
+      "dateKind": "updated",
+      "url": "https://www.zipielts.com/library"
+    },
+    "xhs6ae6b7080000000006021a94": {
+      "region": "Zhengzhou, mainland China (Zhengzhou University of Light Industry)",
+      "source": "RedNote candidate report",
+      "date": "2026-11-01",
+      "dateKind": "exam",
+      "url": "https://www.rednote.com/discovery/item/6ae6b7080000000006021a94"
+    },
+    "xhs6b0a3c83000000002c00eb02": {
+      "region": "Zhengzhou, mainland China (BC; exact centre unspecified)",
+      "source": "RedNote candidate report",
+      "date": "2026-11-28",
+      "dateKind": "exam",
+      "url": "https://www.rednote.com/discovery/item/6b0a3c83000000002c00eb02"
+    },
+    "xhs6b0a51b80000000026026022": {
+      "region": "Nanjing, mainland China (IDP)",
+      "source": "RedNote candidate report",
+      "date": "2026-11-28",
+      "dateKind": "exam",
+      "url": "https://www.rednote.com/discovery/item/6b0a51b80000000026026022"
+    },
+    "xhs6afea09c000000001803b09f": {
+      "region": "Zhengzhou, mainland China (IDP)",
+      "source": "RedNote candidate report",
+      "date": "2026-11-19",
+      "dateKind": "exam",
+      "url": "https://www.rednote.com/discovery/item/6afea09c000000001803b09f"
+    },
+    "xhs6b0aa65a000000002b025fcd": {
+      "region": "Zhengzhou, mainland China (Zhengzhou University of Aeronautics)",
+      "source": "RedNote candidate report",
+      "date": "2026-11-28",
+      "dateKind": "exam",
+      "url": "https://www.rednote.com/discovery/item/6b0aa65a000000002b025fcd"
+    },
+    "xhs6b0a91d2000000001803a178": {
+      "region": "Zhengzhou, mainland China (Zhengzhou University of Aeronautics)",
+      "source": "RedNote candidate report",
+      "date": "2026-11-28",
+      "dateKind": "exam",
+      "url": "https://www.rednote.com/discovery/item/6b0a91d2000000001803a178"
+    },
+    "xhs6b0a4852000000002b03ebe5": {
+      "region": "Zhengzhou, mainland China (Zhengzhou University of Aeronautics)",
+      "source": "RedNote candidate report",
+      "date": "2026-11-27",
+      "dateKind": "exam",
+      "url": "https://www.rednote.com/discovery/item/6b0a4852000000002b03ebe5"
+    },
+    "xhs6afbe2c6000000002a028848": {
+      "region": "Zhengzhou, mainland China (IDP)",
+      "source": "RedNote candidate report",
+      "date": "2026-11-17",
+      "dateKind": "exam",
+      "url": "https://www.rednote.com/discovery/item/6afbe2c6000000002a028848"
+    },
+    "xhs6af9dbaa000000002a0133df": {
+      "region": "Zhengzhou, mainland China (Zhengzhou University of Aeronautics)",
+      "source": "RedNote candidate report",
+      "date": "2026-11-14",
+      "dateKind": "exam",
+      "url": "https://www.rednote.com/discovery/item/6af9dbaa000000002a0133df"
+    },
+    "xhs6af9e7e5000000001803b8b7": {
+      "region": "Zhengzhou, mainland China (Zhengzhou University of Aeronautics)",
+      "source": "RedNote candidate report",
+      "date": "2026-11-15",
+      "dateKind": "exam",
+      "url": "https://www.rednote.com/discovery/item/6af9e7e5000000001803b8b7"
+    },
+    "xhs6aed567f000000002b00ef5b": {
+      "region": "Zhengzhou, mainland China (Zhengzhou University of Light Industry)",
+      "source": "RedNote candidate report",
+      "date": "2026-11-06",
+      "dateKind": "exam",
+      "url": "https://www.rednote.com/discovery/item/6aed567f000000002b00ef5b"
+    },
+    "xhs6aed639500000000090109bc": {
+      "region": "Zhengzhou, mainland China (IDP)",
+      "source": "RedNote candidate report",
+      "date": "2026-11-06",
+      "dateKind": "exam",
+      "url": "https://www.rednote.com/discovery/item/6aed639500000000090109bc"
+    },
+    "xhs6b0a3441000000002301292f": {
+      "region": "Beijing, mainland China (Renmin University of China)",
+      "source": "RedNote candidate report",
+      "date": "2026-11-28",
+      "dateKind": "exam",
+      "url": "https://www.rednote.com/discovery/item/6b0a3441000000002301292f"
+    },
+    "xhs6b08de38000000002a02ef30": {
+      "region": "Hangzhou, mainland China (IDP)",
+      "source": "RedNote candidate report",
+      "date": "2026-11-27",
+      "dateKind": "exam",
+      "url": "https://www.rednote.com/discovery/item/6b08de38000000002a02ef30"
+    },
+    "xhs6b0a24c5000000002303d7e2": {
+      "region": "Shandong, mainland China (city and centre unspecified)",
+      "source": "RedNote candidate report",
+      "date": "2026-11-28",
+      "dateKind": "exam",
+      "url": "https://www.rednote.com/discovery/item/6b0a24c5000000002303d7e2"
+    }
+  },
+  "entries": [
+    {
+      "part": 1,
+      "title": "Feeling bored",
+      "aliases": [
+        "sha256:b152d40945b7c660b3a5621b8aeff937812ee9f31f399f1fb04bf5732d2335c2"
+      ],
+      "sources": [
+        "joe",
+        "shishi"
+      ],
+      "questions": [
+        {
+          "text": "When did you last look for something to do because time was passing slowly?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What used to make a lesson feel long to you?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "Which everyday job do you most wish you could skip?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "If a journey starts to drag, how do you pass the time?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "Is there a place where you get restless quite quickly?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "Do you usually reach for your phone when you have nothing planned?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "At what age did you find it easiest to entertain yourself?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        }
+      ]
+    },
+    {
+      "part": 2,
+      "title": "Talk about a time you got a piece of technology working after something went wrong.",
+      "aliases": [
+        "sha256:81277c25c1d434a825ee333e7f011f8bc449753a5e2cdacc23a0dd3032b76790",
+        "sha256:b487c1b89ef9b2ebe587f6739bd29b11eb4b45e83464a303e562af3358598f26"
+      ],
+      "sources": [
+        "joe",
+        "shishi",
+        "zip"
+      ],
+      "questions": [
+        {
+          "text": "Which decisions would you feel comfortable leaving to a computer?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "How much should an ordinary user know about how AI produces an answer?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "At what age could a class use an AI tool for a useful activity?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "Which everyday task would you most like a computer to take off your hands?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "How could you tell whether a pupil understood work produced with an AI assistant?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What assignment would make pupils check an AI answer for themselves?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        }
+      ],
+      "bullets": [
+        "What you needed it for",
+        "How you first noticed the trouble",
+        "What you tried before it worked",
+        "What you would do differently next time"
+      ]
+    },
+    {
+      "part": 2,
+      "title": "Tell me about someone who kept going when a difficulty threatened their plans.",
+      "aliases": [
+        "sha256:0ab082cae034ed759e299611c79ac1ba3b6aadf2da081fa142318ddd7ca33afc",
+        "sha256:ebd32197b38ff52612cac5b2c3be11252d0a9911161d872d468cf9035213d75d"
+      ],
+      "sources": [
+        "joe",
+        "shishi"
+      ],
+      "questions": [
+        {
+          "text": "Which kinds of work give someone starting from scratch a fair chance?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "How do people decide that a person has done well in life?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "When two people make the same effort, what might explain their different results?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        }
+      ],
+      "bullets": [
+        "What they were trying to achieve",
+        "What got in the way",
+        "Who or what helped them keep going",
+        "Why the outcome mattered to them"
+      ]
+    },
+    {
+      "part": 2,
+      "title": "Tell me about a building open to the public where you like spending time.",
+      "aliases": [
+        "sha256:335777a2284b0f850bf1f95dca19b277e32d073ad8ab1f6a89869cdfc598b1e9",
+        "sha256:c382380c67dd90956324f2d3814e87eca69cef487a05d44bdade8a35df382ac3"
+      ],
+      "sources": [
+        "zip"
+      ],
+      "questions": [
+        {
+          "text": "What can a visitor learn by walking through an old building?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "When would replacing an old building be a loss for a neighbourhood?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "How might a family choose between a flat and a house of its own?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "Which parts of an old town should a council preserve first?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "Who should pay when a historic building is expensive to maintain?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What might persuade a city resident to move to a village?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        }
+      ],
+      "bullets": [
+        "Where you would take a first-time visitor",
+        "What people use it for",
+        "What you do there yourself",
+        "What makes it worth another visit"
+      ]
+    },
+    {
+      "part": 2,
+      "title": "Tell me about a film you would choose not to watch again.",
+      "aliases": [
+        "sha256:3c716a678dba9e2a8b16af32426e909ffd2ce089f486b552222b4c1f6de851e5",
+        "sha256:65d33330633d452bbc9530aab76bf40fa25edb06e6279ddfd97a382299d9bfc9"
+      ],
+      "sources": [
+        "xhs6ae6b7080000000006021a94",
+        "zip"
+      ],
+      "questions": [
+        {
+          "text": "What might make a film appeal to you at one age and disappoint you at another?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "How much freedom should a documentary maker have to reconstruct a scene?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What might viewers misunderstand about a country if they knew it only through films?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "How does imagining a scene from a novel compare with seeing it on screen?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What makes an audience laugh together in a cinema but stay quiet at home?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "Which films bring different generations together where you live?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What makes sitting through a film feel like hard work to some people?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What makes it easy to lose track of time during a film?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        }
+      ],
+      "bullets": [
+        "How you chose it",
+        "What you expected from it",
+        "Which part affected your opinion",
+        "Who might enjoy it more than you did"
+      ]
+    },
+    {
+      "part": 2,
+      "title": "Describe a book that left you in a better mood after reading it.",
+      "aliases": [
+        "sha256:4659b1ce6125a11599a19306108a717585d7f350802220ab8a8f21f76bebc8ef",
+        "sha256:b0542267eed43693eb1651dda7214620d9872e06912cda03c2a1f2ca885e91fd"
+      ],
+      "sources": [
+        "zip"
+      ],
+      "questions": [
+        {
+          "text": "Which books are friends most likely to recommend to one another where you live?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "How does seeing the screen adaptation first affect the way someone reads a novel?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What makes advice in a self-help book practical for one reader and useless to another?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What now competes with books for the time people once spent reading?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What might draw someone to a film adaptation even if they have never finished the book?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "How could a parent help a reluctant reader choose a first book?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        }
+      ],
+      "bullets": [
+        "How it came into your hands",
+        "What sort of book it was",
+        "A detail you still remember",
+        "Why you would or would not lend it to a friend"
+      ]
+    },
+    {
+      "part": 2,
+      "title": "Describe something you did that made a difficult day easier for another person.",
+      "aliases": [
+        "sha256:931d7ed3ae15a4a3b6b573b0e0705d4b42830d57d85e9de26b361e258947ef94",
+        "sha256:aab1036381a859af931a6872299a235c420965148967233528c978d25d7a4084"
+      ],
+      "sources": [
+        "zip"
+      ],
+      "questions": [
+        {
+          "text": "How do children learn to notice when somebody needs help?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "How can a person offer help without making the other person feel embarrassed?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What responsibilities can a child usefully take on at home?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "When should a parent wait for a child to ask for advice?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What kinds of guidance remain useful as a child grows more independent?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "Where is the boundary between explaining homework and doing it for a child?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        }
+      ],
+      "bullets": [
+        "Who needed a hand",
+        "How you noticed",
+        "What you actually did",
+        "What happened afterwards"
+      ]
+    },
+    {
+      "part": 2,
+      "title": "Talk about a piece of technology that changed a routine in your home.",
+      "aliases": [
+        "sha256:72651ccf61b323ea5daf9081e5e1c173f4d1129d027c1da9806c3f0c8645ed78"
+      ],
+      "sources": [
+        "xhs6b0a3c83000000002c00eb02",
+        "xhs6b0a51b80000000026026022"
+      ],
+      "questions": [
+        {
+          "text": "Which devices would a visitor notice first in a modern kitchen?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What persuades someone to replace a device that still works?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "Which digital activity can teach a child a skill they can use away from a screen?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "When does a learner gain more from being in the same room as a teacher?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What determines whether a family needs a computer as well as a phone?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "Which appliance would disrupt daily life most if it stopped working?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What skills might people lose if they rely entirely on automatic appliances?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        }
+      ],
+      "bullets": [
+        "What the routine used to involve",
+        "Who first tried the device",
+        "What changed in practice",
+        "Whether everyone at home welcomed the change"
+      ]
+    },
+    {
+      "part": 2,
+      "title": "Describe an environmental rule you have encountered in daily life.",
+      "aliases": [
+        "sha256:1c57f08c84478605302b41f390fcbee3be422f57691c90003f414b4163fada94"
+      ],
+      "sources": [
+        "xhs6afea09c000000001803b09f"
+      ],
+      "questions": [
+        {
+          "text": "How should a school decide which rules students should help to write?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        }
+      ],
+      "bullets": [
+        "Where the rule applies",
+        "What people are asked to do",
+        "Who finds it easy or difficult to follow",
+        "What difference you think it makes"
+      ]
+    },
+    {
+      "part": 2,
+      "title": "A talented language learner",
+      "aliases": [
+        "sha256:059eac3c7bea095ec6174cba7d9927b6887d19d47ca5621b1616acfa04e40d71",
+        "sha256:770c1eac62442b79f30ea5ed66cd2e92f94aa3975b6d3689b31d717460c957f7"
+      ],
+      "sources": [
+        "joe",
+        "shishi",
+        "xhs6b0aa65a000000002b025fcd",
+        "zip"
+      ],
+      "questions": [
+        {
+          "text": "What can a visitor do with a little of the local language that an app cannot do for them?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What encourages people in your community to keep studying a second language after school?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        }
+      ]
+    },
+    {
+      "part": 2,
+      "title": "Food for celebrations",
+      "aliases": [
+        "sha256:5b2df3be04911c781778d8c4651dc980c6e61d49f908075c57ba555024ebe800",
+        "sha256:d00a0e006c8c843b33c0622787b5f881c5b3213beb8b25a0585b154ec0f74a1b"
+      ],
+      "sources": [
+        "joe",
+        "shishi",
+        "xhs6b0a91d2000000001803a178",
+        "zip"
+      ],
+      "questions": [
+        {
+          "text": "Which familiar meal would look different in your grandparents’ kitchen?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "How do families decide which dishes belong at a celebration?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        }
+      ]
+    },
+    {
+      "part": 2,
+      "title": "A well-known person",
+      "aliases": [
+        "sha256:2447af212c9fc23d6f26a6b821ecb48d90de704a4a8b9a87c8505477b67bd190"
+      ],
+      "sources": [
+        "xhs6b0a4852000000002b03ebe5"
+      ],
+      "questions": [
+        {
+          "text": "What opportunities can sudden public recognition open up for an ordinary person?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "Which parts of daily life become harder when strangers recognise you?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        }
+      ]
+    },
+    {
+      "part": 2,
+      "title": "A tower or high-rise",
+      "aliases": [
+        "sha256:02f1d45b3bfb41fd2c967d708fe00cd900656f97b64c9d269e59fce550290d64",
+        "sha256:c37ad62723ad32cee4c176d8fa2e67b628d61e579eebee0ee54824127cd78d30"
+      ],
+      "sources": [
+        "joe",
+        "shishi",
+        "xhs6afbe2c6000000002a028848",
+        "zip"
+      ],
+      "questions": [
+        {
+          "text": "Where in your country do you see the most vertical development, and why there?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What does a neighbourhood give up when it builds upwards?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "How might the design of a tower affect an older resident’s independence?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What would make developers stop building taller and taller?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "How should a city weigh a proposed tower against a building with local history?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "When does it make sense to build a new town outside an existing city?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What costs are easy to overlook when a city expands?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        }
+      ]
+    },
+    {
+      "part": 2,
+      "title": "An evening spent with friends",
+      "aliases": [
+        "sha256:669602aaf2cadd9f04c0c4020d97637a5bbc9efc3a2deac510958196d0ece2ea",
+        "sha256:9c94308ac735ac04448e51b8ecb0587173f35e5b7f89ed9512427fc96fc77527"
+      ],
+      "sources": [
+        "joe",
+        "shishi",
+        "xhs6af9dbaa000000002a0133df",
+        "zip"
+      ],
+      "questions": [
+        {
+          "text": "What ordinary activity gives parents and children time to talk?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "How does a shared meal change when everyone puts their phone away?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "Where do friends in your area like to spend an evening together?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What helps relatives keep meeting between big family celebrations?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        }
+      ]
+    },
+    {
+      "part": 2,
+      "title": "A regular journey",
+      "aliases": [
+        "sha256:2006b98777c8f41cea79f5a7d09c54593a77ada15d906e03712e2a9d722c0c80",
+        "sha256:ae65f3f1446747498d835bded541a66799f86a0d64d8188d28aecb0e8fd6628d"
+      ],
+      "sources": [
+        "joe",
+        "shishi",
+        "xhs6af9e7e5000000001803b8b7",
+        "zip"
+      ],
+      "questions": [
+        {
+          "text": "How does a fixed starting time for most offices affect a city’s streets?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "Which change would make the biggest difference to a crowded morning commute?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What can a traveller learn from trying to manage ordinary tasks in another country?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What can happen on a journey that a visitor could never have planned for?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        }
+      ]
+    },
+    {
+      "part": 2,
+      "title": "Nature in a city",
+      "aliases": [
+        "sha256:216a835152ea9b1bdfdf58a28571407af22dec575537e96d84e1a12fb8947c25",
+        "sha256:99ab4a992a1744044ef56143403dc501e953d44f0cf43804cc8d3dbdbb02f180"
+      ],
+      "sources": [
+        "joe",
+        "shishi",
+        "xhs6aed567f000000002b00ef5b",
+        "zip"
+      ],
+      "questions": [
+        {
+          "text": "Which features make a green space worth travelling across a city to visit?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "How do different visitors use the very same patch of parkland?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What small change could make a local natural area more welcoming?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "How equally are parks and green spaces spread across the places people live?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        }
+      ]
+    },
+    {
+      "part": 2,
+      "title": "Getting an early start",
+      "aliases": [
+        "sha256:2f5d33e4becc9ea0539b4de50ff4f78665a537d0e0c51e0917b12ade5f6eeece",
+        "sha256:416776b8918f12ce9cfe2120b4d47d83c1192a10a7151642ccea9a9e46b91a31"
+      ],
+      "sources": [
+        "joe",
+        "shishi",
+        "xhs6aed639500000000090109bc",
+        "zip"
+      ],
+      "questions": [
+        {
+          "text": "Which jobs shape a person’s day around sunrise?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What occasions make even a late sleeper get up before everyone else?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "When does starting early really save someone time?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "Why does the quiet at the start of a day suit some people better than others?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        }
+      ]
+    },
+    {
+      "part": 2,
+      "title": "A disappointing cinema experience",
+      "aliases": [
+        "sha256:0b77c847c405882b474544916b9f3bb739e91fdefbfc860cc073e100c8744270"
+      ],
+      "sources": [
+        "xhs6b0a3441000000002301292f"
+      ],
+      "questions": [
+        {
+          "text": "What small details in a film can teach a viewer about life in another country?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "How might a director’s choices inspire a viewer to make something of their own?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        }
+      ]
+    },
+    {
+      "part": 2,
+      "title": "A place that lost its appeal",
+      "aliases": [
+        "sha256:550179349880c89942903c911621f3a01aa0974b77614319092e2bec9d1fa54d",
+        "sha256:f9cf003a1b063d4cef39e327bf499577df3b33d0bc4053b8729a7e979aa674ff"
+      ],
+      "sources": [
+        "joe",
+        "shishi",
+        "xhs6b08de38000000002a02ef30",
+        "zip"
+      ],
+      "questions": [
+        {
+          "text": "What can turn an interesting school subject into a dull lesson?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "How can people use an unoccupied afternoon in a way they find satisfying?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        }
+      ]
+    },
+    {
+      "part": 2,
+      "title": "Animals in a story",
+      "aliases": [
+        "sha256:371633042e0a6d677958fdf54f29105ed9b4e4aebc6f8bbd96ee9870e00e1ff5",
+        "sha256:edb02bd8a212084dfe44be20622e8ef1c50096bde134c3e87d5976db1c4812cd"
+      ],
+      "sources": [
+        "joe",
+        "shishi",
+        "xhs6b0a24c5000000002303d7e2",
+        "zip"
+      ],
+      "questions": [
+        {
+          "text": "Why do storytellers give some animals human personalities?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What could children learn from observing animals that a textbook would miss?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What makes keeping a pet possible for one household and difficult for another?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        },
+        {
+          "text": "What should someone living in a flat consider before getting a dog?",
+          "sources": [
+            "ww"
+          ],
+          "wording": "adapted"
+        }
+      ]
+    }
+  ]
+}
