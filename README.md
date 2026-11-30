@@ -1,0 +1,19 @@
+# IELTS Speaking Practice
+
+Practise all three parts of IELTS Speaking on a Windows PC. Choose a question, sit a timed mock, record your answers and listen back. The question library shows which prompts you have reached in a mock. The interface supports English and Chinese.
+
+**Windows x64** · [Download the installer](https://github.com/Fuzzy-and-Fluffy/ielts-speaking-practice/releases/download/v0.1.1/IELTS-Speaking-Practice-0.1.1-Windows-x64.msi) · [Installation guide](INSTALL.md)
+
+下载安装后，从开始菜单打开 **IELTS Speaking Practice**。安装包自带 Python。内置练习可离线使用，「导入当季题库」可添加 Speaking Studio 的当季材料。进入题库可筛选模考中已练和未练的题。
+
+## Questions and recordings
+
+The September–December 2026 catalogue credits the publications and exam reports behind each topic. The project provides original practice wording and cue points. An optional personal-study import adds Speaking Studio. You can also import compatible material you already have permission to use. [Local import guide](BANK_IMPORT.md)
+
+Your recordings and mock history are stored on your computer. [Sources and third-party credits](THIRD_PARTY_NOTICES.md)
+
+Basic practice needs no account or API key. If you choose AI voice practice or scoring, the selected audio or text is sent to OpenAI and billed to your own API account. Estimates are for practice. IELTS did not produce or endorse this app.
+
+## Open source
+
+The original application code is released under [GPLv3](LICENSE). The Windows distribution includes separate runtime and installer notices. [Build and installation instructions](INSTALL.md) · [Wondering Works](https://wondering.works/#ielts-speaking)

@@ -27,8 +27,10 @@ ASSETS = {
 }
 APP_FILES = ("IELTS Speaking.html", "serve_examiner.py", "speaking_assessment.py",
              "key_settings.py", "local_bank.py", "import_studio.py", "bank_evidence.py", "realtime_voice.py",
-             "practice_history.py", "talk_history.py", "recording_locations.py", "seasonal_merge.py", "seasonal-catalog-2026-09.json",
-             "exam-catalog-2026-09.json", "public-source-links.json", "INSTALL.md", "LICENSE", "THIRD_PARTY_NOTICES.md")
+             "talk_history.py", "recording_locations.py", "practice_history.py", "bank_transfer.py",
+             "seasonal_merge.py", "seasonal-catalog-2026-09.json", "recall-2026-09.json",
+             "recall-overlap-2026-09.json", "shared-practice-2026-09.json", "question-fingerprints-2026-09.json",
+             "exam-catalog-2026-09.json", "public-source-links.json", "BANK_IMPORT.md", "INSTALL.md", "LICENSE", "THIRD_PARTY_NOTICES.md")
 NOTICE_FILES = ("Python-3.13.17-Windows.txt", "Python-3.13.17-Library-Notices.rst",
                 "Python-Windows-Binary-Conditions.txt", "WiX-3.14.1-LICENSE.txt",
                 "Speaking-Studio-LICENSE.txt", "Speaking-Studio-CONTENT_NOTICE.md")
