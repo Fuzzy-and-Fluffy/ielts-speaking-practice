@@ -17,3 +17,5 @@ Basic practice needs no account or API key. If you choose AI voice practice or s
 ## Open source
 
 The original application code is released under [GPLv3](LICENSE). The Windows distribution includes separate runtime and installer notices. [Build and installation instructions](INSTALL.md) · [Wondering Works](https://wondering.works/#ielts-speaking)
+
+Stable changes reach this repository through a reviewed pull request. For a seasonal update, compare both editions using the same materials, check source credits and scan the public files before building the installer. Personal study imports, practice records, audio and credentials stay out of release archives.
