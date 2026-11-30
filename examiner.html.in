@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>IELTS Speaking · Examiner</title><style>/* STYLE */
+/* TALK_STYLE */</style></head>
+<body>
+<header><div class="bar"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b>IELTS Speaking</b></div><div class="settings"><label><span id="langLabel"></span><select id="language" aria-label="Language / 语言"><option value="en">English</option><option value="zh">中文</option></select></label><label><span id="sizeLabel"></span><select id="size"></select></label></div><button id="key-settings-open" aria-haspopup="dialog" type="button" hidden></button></div></header>
+<dialog id="key-settings" aria-labelledby="key-settings-title"><form method="dialog">
+<h2 id="key-settings-title"></h2>
+<div id="desktop-microphone" hidden><label for="microphone-access" id="microphone-access-label"></label>
+<select id="microphone-access" disabled><option value="ask"></option><option value="allow"></option><option value="deny"></option></select></div>
+<label id="recording-folder-label" for="recording-folder"></label>
+<div class="recordingFolderRow"><input id="recording-folder" type="text" autocomplete="off" spellcheck="false">
+<button id="recording-folder-apply" type="button"></button></div>
+<p id="recording-folder-state" role="status" hidden></p>
+<div id="desktop-key-settings">
+<label id="key-settings-label" for="key-settings-input"></label>
+<input type="password" id="key-settings-input" autocomplete="off" spellcheck="false" autocapitalize="none">
+<p id="key-settings-state" role="status"></p>
+<a id="settings-key-help" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer"></a>
+<div class="key-actions"><button type="submit" class="primary" id="key-settings-save"></button>
+<button type="button" id="key-settings-remove"></button></div></div>
+<div class="key-actions"><button type="button" id="key-settings-close"></button></div>
+</form></dialog>
+<main>
+<div class="workspaceTabs" role="tablist" id="workspaceTabs">
+<button id="tab-library" type="button" role="tab" aria-controls="questionLibrary"></button>
+<button id="tab-mock" type="button" role="tab" aria-controls="mockPanel"></button>
+<button id="tab-talk" type="button" role="tab" aria-controls="talkPanel"></button>
+</div>
+<div class="heading"><div><div class="eyebrow" id="role"></div><h1 id="headline"></h1></div><div class="headActions" id="mockLinks" hidden><a href="#audioTitle" id="audioLink"></a><a href="#ai-assessment" id="ai-link" hidden></a></div></div>
+<section id="bankError" hidden>
+<p id="bankStatus" role="status"></p><button type="button" id="installBank" class="primary" hidden></button>
+</section>
+<div class="paperControls" id="sourceControls">
+<details class="filterDropdown" id="paperFilter" name="paper-filters">
+<summary id="pool-summary"><span id="filterLabel"></span><strong id="poolValue"></strong></summary>
+<div class="filterPanel" role="group" aria-labelledby="filterLabel">
+<div class="filterActions"><button id="pool-all" type="button"></button><button id="pool-none" type="button"></button></div>
+<div class="filterOptions" id="publisherOptions"></div></div></details>
+<details class="filterDropdown" id="regionFilter" name="paper-filters">
+<summary id="region-summary"><span id="regionLabel"></span><strong id="regionValue"></strong></summary>
+<div class="filterPanel" role="group" aria-labelledby="regionLabel">
+<div class="filterActions"><button id="region-all" type="button"></button><button id="region-none" type="button"></button></div>
+<div class="filterOptions" id="regionOptions"></div></div></details>
+<div class="paperActions"><button id="generate" type="button" class="primary"></button></div>
+</div>
+<p id="sourceAvailability" role="status" hidden></p>
+<details id="publicBanks"><summary id="publicBanksTitle"></summary><ul>
+<li><a id="sourceJoe" href="https://joespeaking.com/zh-CN/ielts-speaking-questions/2026-sep-dec" target="_blank" rel="noopener noreferrer"></a></li>
+<li><a id="sourceZip" href="https://www.zipielts.com/library" target="_blank" rel="noopener noreferrer"></a></li>
+<li><a id="sourceShishi" href="https://shishiapcs.github.io/esl-speaking-ielts-topics-september-to-december-2026/" target="_blank" rel="noopener noreferrer"></a></li>
+<li><a id="sourceGuangzhou" href="https://m.guangzhou.gedu.org/contents/8429/380197.html" target="_blank" rel="noopener noreferrer"></a></li>
+</ul></details>
+<section id="questionLibrary" role="tabpanel" aria-labelledby="tab-library" tabindex="0">
+<div class="libraryParts" role="group" id="libraryParts">
+<button id="library-part1" type="button">Part 1</button><button id="library-part2" type="button">Part 2</button><button id="library-part3" type="button">Part 3</button></div>
+<div id="libraryBuilder"><span id="pickedCount" role="status"></span><button type="button" id="buildPicked" class="primary"></button><button type="button" id="clearPicked"></button></div>
+<div id="part1Layout"><button type="button" id="topicsView"></button><button type="button" id="questionsView"></button></div>
+<p id="libraryScope"></p>
+<ol id="libraryList"></ol><p id="libraryEmpty" hidden></p>
+</section>
+<div id="mockPanel" role="tabpanel" aria-labelledby="tab-mock" tabindex="0" hidden>
+<p id="paperAvailability" role="status" hidden></p>
+<section id="mock-record-settings" aria-labelledby="mock-record-label">
+<div class="examinerVoiceRow"><label class="mock-record-control"><input id="examiner-voice-toggle" type="checkbox" role="switch" aria-labelledby="examiner-voice-label" aria-describedby="examiner-voice-notice"><span id="examiner-voice-label"></span></label>
+<span id="examiner-voice-name"></span></div>
+<p id="examiner-voice-notice"></p>
+<p id="microphone-choice-note" hidden></p>
+<label class="mock-record-control"><input id="examiner-live-toggle" type="checkbox" role="switch" aria-labelledby="examiner-live-label" aria-describedby="examiner-live-notice"><span id="examiner-live-label"></span></label>
+<p id="examiner-live-notice"></p>
+<label class="mock-record-control"><input id="mock-record-toggle" type="checkbox" role="switch" aria-labelledby="mock-record-label" aria-describedby="mock-record-notice"><span id="mock-record-label"></span><span id="mock-record-value" aria-hidden="true"></span></label>
+<p id="mock-record-notice"></p>
+<label id="mock-key-field" hidden><span id="mock-key-label"></span><input type="password" id="mock-once-key" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+<p id="mock-start-status" role="status" hidden></p>
+</section>
+<div class="desk" id="interviewDesk"><section class="timer"><div class="timerTop"><span id="phaseNum"></span><span id="status" role="status"></span></div>
+<div class="clockRow"><div id="clock" role="timer">00:30</div>
+<a class="recReadout" href="#audioTitle"><span><i id="recDot" aria-hidden="true" hidden></i><span id="recLabel" role="status"></span></span><span id="recElapsed" role="timer" hidden></span></a></div>
+<div class="track"><i id="fill"></i></div><h2 id="stageTitle"></h2><p id="hint"></p><button id="toggle" class="clockbutton"></button> <button id="mock-end" type="button" hidden></button></section>
+<section class="script"><div class="eyebrow" id="readLabel"></div><div id="words" lang="en"></div>
+<button id="examiner-repeat" type="button" hidden></button><p id="examiner-voice-status" role="status" hidden></p>
+<div id="questionPace" hidden><div class="paceLine"><span id="paceLabel"></span><strong id="paceClock" role="timer"></strong></div>
+<div id="paceCue" hidden><p id="paceAdvice" role="status"></p><p id="paceScript" lang="en"></p></div></div>
+<div id="questionbar"><button id="prevQ"></button><button id="nextQ"></button><button id="skipTopic"></button></div><div class="nextbar"><button id="advance" class="primary"></button></div></section></div>
+<section id="agenda"><h2 id="agendaTitle"></h2><ol id="steps"></ol></section>
+<details class="paper" id="paperPreview"><summary><span id="paperTitle"></span><span id="paperSource"></span></summary>
+<div id="paperSummary">
+<section id="previewPart1"><h3 id="summaryPart1"></h3><ul id="summaryTopics"></ul></section>
+<section id="previewPart2"><h3 id="summaryPart2"></h3><div id="summaryCue"></div></section>
+<section id="previewPart3"><h3 id="summaryPart3"></h3><ol id="summaryDiscussion" lang="en"></ol></section>
+</div></details>
+<section class="tools" id="recordingSection"><h2 id="audioTitle"></h2><div id="recorder"></div></section>
+<section class="tools" id="scoreSection" hidden><div id="score"></div></section>
+</div>
+<!-- TALK_PANEL -->
+</main>
+<div class="ai-page-width" id="aiArea"><section class="tools" id="ai-assessment" hidden aria-labelledby="ai-title">
+<h2 id="ai-title"></h2>
+<div class="ai-form">
+<label for="ai-session" id="ai-session-label"></label>
+<div class="ai-picker"><select id="ai-session" disabled></select><button id="ai-refresh" type="button"></button></div>
+<p id="ai-list-status" role="status"></p>
+<div id="ai-fields" hidden>
+<div id="ai-once">
+<div class="ai-key-heading"><label for="ai-key" id="ai-key-label"></label><a id="ai-key-help" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer"></a></div>
+<input id="ai-key" type="password" autocomplete="off" spellcheck="false" autocapitalize="none">
+</div>
+<button id="ai-key-settings" type="button" aria-haspopup="dialog" hidden></button>
+<label class="ai-agreement"><input type="checkbox" id="ai-consent"><span id="ai-consent-label"></span></label>
+<button class="primary" id="ai-submit" type="button" disabled></button>
+</div>
+<p id="ai-status" role="status"></p><div id="ai-result"></div><button id="ai-save" type="button" hidden></button>
+</div></section></div>
+<footer><a href="https://github.com/Fuzzy-and-Fluffy/ielts-speaking-workbench/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer" id="creditsLink"></a><span id="footerText"></span></footer>
+<script src="studio-bank.js"></script><script>/* AUTOSAVE */</script><script>/* RECORDER */</script><script>/* SCORE */</script><script>/* CATALOG */</script><script>/* EXAMINER_AUDIO */</script><script>/* LIVE_EXAMINER */</script><script>/* EXAMINER_READER */</script><script>/* APP */</script><script>/* WEB_SCORE */</script><script>/* TALK_REVIEW */</script><script>/* TALK_HISTORY */</script><script>/* TALK_CAPTURE */</script><script>/* TALK_VOICE_NOTES */</script><script>/* TALK */</script>
+</body></html>

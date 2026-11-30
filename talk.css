@@ -1,0 +1,47 @@
+.talkStudio {
+  margin: 0 auto;
+  max-width: 42rem;
+  padding: clamp(24px, 5vw, 52px) 12px 32px;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+}
+.talkStudio h2 { font-size: clamp(1.65rem, 4vw, 2.25rem); }
+.talkOrb {
+  width: clamp(6.5rem, 18vw, 9rem);
+  aspect-ratio: 1;
+  margin: 12px 0;
+  border-radius: 49% 51% 44% 56% / 59% 45% 55% 41%;
+  background: radial-gradient(ellipse at 32% 23%, #deeee0 3%, #8ebea2 41%, #397c63 72%, #164532 99%);
+  box-shadow: inset .3rem .18rem .75rem #e6fae36b, 0 .4rem 1.5rem #406a5320;
+}
+.talkStudio[data-state="listening"] .talkOrb,
+.talkStudio[data-state="speaking"] .talkOrb {
+  animation: talk-breathe 3.5s ease-in-out infinite alternate;
+}
+.talkStudio[data-state="speaking"] .talkOrb { animation-duration: .8s; }
+@keyframes talk-breathe { to { transform: scale(1.07) rotate(7deg); } }
+@media (prefers-reduced-motion: reduce) { .talkStudio .talkOrb { animation: none !important; } }
+#talk-status { font-size: 1.22rem; font-weight: 650; }
+#talk-voice-note, #talk-notice, #talk-review-note { max-width: 34rem; color: var(--soft); }
+#talk-once { width: min(100%, 22rem); text-align: start; }
+#talk-once label { display: block; margin-bottom: 4px; }
+#talk-key { color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; }
+.talkActions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.talkVoice { display: inline-flex; align-items: center; gap: 8px; }
+.talkVoiceControls { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.talkVoice select { min-height: 44px; }
+.talkActions button, #talk-settings { min-height: 44px; }
+#talk-review-result { max-width: 48rem; margin: 0 auto; }
+#talk-output:not([controls]) { display: none; }
+#talk-history, .historyPlayback { max-width: 48rem; margin: 24px auto; }
+#talk-history { border-top: 1px solid var(--line); padding: 20px 0; }
+.historyHeading, .historyPicker { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.historyHeading { justify-content: space-between; }
+.historyPicker { margin: 16px 0; }
+.historyPicker label { display: grid; gap: 4px; max-width: 100%; }
+.historyPicker select { max-width: 100%; }
+.historyPlayback audio { max-width: 100%; width: 30rem; }
+.historyReplay { margin: 0 0 12px; }
+#historyDetail h3, #talk-review-result h3 { margin-top: 20px; }
