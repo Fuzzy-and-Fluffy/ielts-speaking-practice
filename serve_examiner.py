@@ -18,6 +18,7 @@ from urllib.parse import unquote, urlsplit
 import wave
 import webbrowser
 import local_bank
+import bank_transfer
 import seasonal_merge
 import speaking_assessment as scoring
 import key_settings
@@ -431,11 +432,12 @@ class ExaminerHandler(BaseHTTPRequestHandler):
             match = SESSION_ROUTE.fullmatch(self.path)
             is_scoring = self.path in SCORING_PATHS or self.path in FOLDER_PATHS
             bank_install = self.path == "/api/bank/install"
+            bank_import = self.path in ("/api/bank/import", "/api/bank/match")
             voice_session = self.path == "/api/voice/session"
             history = talk_history.ROUTE.fullmatch(self.path)
             practice = self.path == practice_history.ROUTE
             history_list = self.path == talk_history.LIST
-            require(match or is_scoring or bank_install or voice_session or history or history_list or practice,
+            require(match or is_scoring or bank_install or bank_import or voice_session or history or history_list or practice,
                     "Unknown recording route.", 404)
             action = match.group(2) if match else ""
             content_type, limit = "application/json", 8192 if is_scoring else 4 * 1024 * 1024
@@ -467,6 +469,17 @@ class ExaminerHandler(BaseHTTPRequestHandler):
                 except (OSError, ValueError, KeyError, TypeError, http.client.HTTPException):
                     raise SaveError(503, "Question bank download failed. Check your connection and try again.") from None
                 result = {"ok": True}
+            elif bank_import:
+                try:
+                    receipt = bank_transfer.update(local_bank.bank_directory(), ROOT, json_object(raw),
+                                                   paste=self.path == "/api/bank/match")
+                except FileNotFoundError:
+                    raise SaveError(422, "bank-materials-missing") from None
+                except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
+                    raise SaveError(422, "bank-format-invalid") from None
+                except (OSError, sqlite3.Error):
+                    raise SaveError(503, "bank-storage-unavailable") from None
+                result = {"ok": True, **receipt}
             elif practice:
                 data = json_object(raw)
                 require(not data or (set(data) == {"part", "text"} and type(data["part"]) is int

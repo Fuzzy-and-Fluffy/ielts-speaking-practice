@@ -3,13 +3,13 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import sqlite3
 from tempfile import TemporaryDirectory
 from threading import Lock
 from urllib.request import urlopen
 
 from import_studio import REVISION, convert, write_bank
-from bank_evidence import attach_evidence
-from seasonal_merge import merge_catalogues
+import bank_transfer
 
 
 RAW_URL = f"https://raw.githubusercontent.com/WendyCoding31/ielts-speaking-studio/{REVISION}"
@@ -36,48 +36,22 @@ def read_bank(path):
     return bank
 
 
-def merge_recall(bank, supplement):
-    if supplement["season"] != bank["source"]["season"]:
-        raise ValueError("Recall supplement has a different season")
-    for section in ("part1", "cards"):
-        bank[section].extend(supplement[section])
-    bank["recall"] = {key: supplement[key] for key in ("updated", "wording", "reports")}
-
-
 def load_catalogue(bank_path=None, audit=None):
-    path = bank_path or bank_directory() / "studio-2026-09.json"
-    bank = read_bank(path)
-    supplement = path.with_name("recall-2026-09.json")
-    if not supplement.exists() and not os.environ.get("IELTS_DESKTOP_TOKEN"):
-        # The development checkout also supports its bundled recall supplement.
-        supplement = Path(__file__).with_name("recall-2026-09.json")
-    if supplement.is_file():
-        try:
-            recall = json.loads(supplement.read_text(encoding="utf-8-sig"))
-            merge_recall(bank, recall)
-            overlap_path = supplement.with_name("recall-overlap-2026-09.json")
-            overlap = (json.loads(overlap_path.read_text(encoding="utf-8-sig"))
-                       if overlap_path.is_file() else {"topics": {}, "sources": {}})
-            attach_evidence(bank, recall, overlap)
-        except (OSError, ValueError, TypeError, KeyError) as exc:
-            raise InvalidSupplement("Invalid local recall supplement") from exc
-    files = [Path(__file__).with_name(name) for name in
-             ("seasonal-catalog-2026-09.json", "exam-catalog-2026-09.json")]
-    for name in ("seasonal-private-2026-09.json", "question-aliases-2026-09.json"):
-        personal = path.with_name(name)
-        if personal.exists():
-            files.append(personal)
+    directory = bank_path.parent if bank_path else bank_directory()
     try:
-        overlays = [json.loads(file.read_text(encoding="utf-8-sig")) for file in files]
-        source_links = json.loads(Path(__file__).with_name("public-source-links.json").read_text(encoding="utf-8-sig"))
-        return merge_catalogues(bank, overlays, audit, source_links)
-    except (OSError, ValueError, TypeError, KeyError) as exc:
+        state = bank_transfer.empty_state() if bank_path else bank_transfer.saved_state(directory)
+        return bank_transfer.compose(directory, Path(__file__).parent, state, audit, bank_path)
+    except FileNotFoundError:
+        raise
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, sqlite3.Error) as exc:
         raise InvalidSupplement("Could not read the seasonal catalogue and its sources") from exc
 
 
 def browser_script(bank_path=None):
     bank = load_catalogue(bank_path)
-    return ("const BANK = " + json.dumps(bank, ensure_ascii=True) + ";\n").encode("utf-8")
+    # JSON data keys stay ordinary own properties, including reserved JavaScript names.
+    data = json.dumps(bank, ensure_ascii=True, separators=(",", ":"))
+    return ("const BANK = JSON.parse(" + json.dumps(data) + ");\n").encode("utf-8")
 
 
 def download_file(name, limit):
@@ -92,6 +66,7 @@ def install():
     target = bank_directory() / "studio-2026-09.json"
     with _install_lock:
         try:
+            read_bank(target)
             browser_script(target)
             return
         except InvalidSupplement:

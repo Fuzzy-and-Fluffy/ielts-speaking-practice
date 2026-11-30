@@ -137,3 +137,5 @@ button,select,input,textarea{font:inherit;color:inherit}button,select{border:1px
 
 .candidate .recorder-review{display:none}
 .candidate #mock-end{margin-top:8px;background:transparent;color:inherit;border-color:#8cafa1}
+
+#localBankTools{margin:1rem 0}#localBankTools summary{cursor:pointer}.localBankFields{display:grid;gap:.75rem;padding:.8rem 0;max-width:42rem}.localBankFields label{display:grid;gap:.3rem}.localBankFields textarea,.localBankFields input{font:inherit;max-width:100%}.localBankFields textarea{padding:.5rem;resize:vertical}
