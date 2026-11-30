@@ -42,6 +42,11 @@ def check_attribution():
     assert "copied the examiner" not in result and "考官关于住址" not in result
     result, valid = app.scoring.format_result(wrapped, candidate_turns=turns)
     assert valid and json.loads(result)["criteria"]["grammar"]["evidence"] == [match]
+    exercise = {"part":2, "question":"A journey", "focus":"Add a reason.", "drill":"Rehearse for 20 seconds.",
+                "example":"I take the train to avoid traffic.", "quote":"I take the train"}
+    anchored = app.scoring.practice_coaching([exercise], turns)
+    assert anchored[0]["excerpt"] == "I take the train"
+    assert "excerpt" not in app.scoring.practice_coaching([{**exercise, "quote":"Where do you live"}], turns)[0]
     for text in ("", "I'll assess that shortly.", wrapped + wrapped):
         result, valid = app.scoring.format_result(text)
         assert not valid and json.loads(result)["status"] == "incomplete"
@@ -90,10 +95,15 @@ def run():
         secret = "fixture-token-for-local-validation"
         reply = {"mode":"audio","criteria":{name:{"score":6,"evidence":[{"time":"00:01","observation":"Synthetic observation"}],
                                             "uncertainty":"Fixture only"} for name in ("fluency","lexical","grammar","pronunciation")}}
+        exercise = {"part":1, "question":"How do you commute?", "focus":"用一个具体细节展开回答。",
+                    "drill":"用二十秒再答一次，补上选择这种交通方式的原因。",
+                    "idea":"可以比较两种交通方式。", "example":"I take the train because it gets me there on time."}
+        reply["coaching"] = [{**exercise, "quote":"Unverified candidate speech"}, {"part":True}]
         def provider(payload, key):
             assert key == secret
             content = payload["messages"][0]["content"]
             assert base64.b64decode(content[-1]["input_audio"]["data"]) == (storage / session / "recording.wav").read_bytes()
+            assert any("top-level coaching array" in item.get("text", "") for item in content)
             assert "Part 1 test" in content[1]["text"]
             return json.dumps(reply), "fixture"
         send = stack.enter_context(patch.object(app.scoring, "send_once", side_effect=provider))
@@ -125,11 +135,15 @@ def run():
         expect(page.locator("#ai-result")).to_contain_text("说话人未经独立核实")
         expect(page.locator("#ai-result")).not_to_contain_text("Synthetic observation")
         expect(page.locator("#ai-result")).to_contain_text("发音")
+        for text in ("逐题复盘", exercise["question"], exercise["drill"], exercise["idea"], exercise["example"]):
+            expect(page.locator("#ai-result")).to_contain_text(text)
+        expect(page.locator("#ai-result")).not_to_contain_text("Unverified candidate speech")
         expect(page.locator("#ai-key")).to_have_value("")
         with page.expect_download() as saved:
             page.locator("#ai-save").click()
         safe = json.loads(Path(saved.value.path()).read_text(encoding="utf-8-sig"))
         assert safe["attribution"] == "unverified" and safe["status"] == "estimated"
+        assert safe["coaching"] == [exercise]
         assert all(row["score"] == 6 and row["evidence"] == [] for row in safe["criteria"].values())
         assert send.call_count == 1
         archive = storage / session / "assessment-result.json"

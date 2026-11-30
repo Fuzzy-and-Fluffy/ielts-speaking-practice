@@ -42,7 +42,7 @@ function liveAnswerComplete(nextChoice) {
   if (sectionBalance() <= 0 || next >= count) { byId("advance").click(); return; }
   if (stage === 6 && !paper.manual && Number.isInteger(nextChoice) && nextChoice > 0 && nextChoice < count - next) {
     // Only the unasked portion of this paper can move. The bank and the asked prefix stay in order.
-    const discussion = paper.card.discussion;
+    const discussion = paper.followups || paper.card.discussion;
     const [chosen] = discussion.splice(next + nextChoice, 1);
     discussion.splice(next, 0, chosen);
     previewPaper = null;
@@ -151,7 +151,52 @@ function selectQuestion(index) {
 function nextTopicIndex() {
   return paper.questions.findIndex((item,index) => index > q && item.topic !== paper.questions[q].topic);
 }
+function chosenPracticeScope() {
+  if (workspaceView !== "mock") return null;
+  const selected = [...byId("mockScopeOptions").querySelectorAll("input:checked")].map(input => input.value);
+  return selected.length === 3 ? null : selected;
+}
+function scopedPool(scope) {
+  let unknown = false;
+  function includes(part, text) {
+    const state = PracticeProgress.status(part, text);
+    if (state === "unknown") unknown = true;
+    return scope.includes(state);
+  }
+  const topics = BANK.part1.map(topic => ({topic, questions:allowedQuestions(topic,"questions").filter(text => includes(1,text))}))
+    .filter(row => row.questions.length);
+  const cards = BANK.cards.filter(card => card.prompt && inSelectedPool(card) && includes(2,card.prompt));
+  const discussions = new Map();
+  for (const card of BANK.cards) {
+    const texts = [...new Set(allowedQuestions(card,"discussion").filter(text => includes(3,text)))];
+    if (texts.length) discussions.set(card, texts);
+  }
+  return {topics, cards, discussions, unknown};
+}
+function drawScoped(scope) {
+  const pool = scopedPool(scope);
+  const topics = shuffled(pool.topics).slice(0,3);
+  const linked = pool.cards.filter(card => pool.discussions.has(card));
+  const candidates = linked.length ? linked : pool.cards;
+  const choices = candidates.length > 1 ? candidates.filter(card => card.prompt !== paper?.card?.prompt) : candidates;
+  const chosen = shuffled(choices)[0];
+  const group = pool.discussions.has(chosen) ? chosen : shuffled([...pool.discussions.keys()])[0];
+  const texts = pool.discussions.get(group) || [];
+  const card = chosen ? {...chosen, discussion:chosen === group ? texts : []} : null;
+  return {scope, scopePending:pool.unknown, card, topics:topics.map(row => row.topic),
+    regions:[...selectedRegions], pools:[...selectedPools],
+    questions:topics.flatMap(({topic,questions}) => shuffled(questions).slice(0,3).map(text =>
+      ({topic:topic.topic, text, evidence:QuestionCatalog.questionRecords(topic,text)}))),
+    followups:texts.map(text => ({text, parents:[group === chosen ? card : group],
+      evidence:QuestionCatalog.questionRecords(group,text)}))};
+}
 function generate() {
+  const scope = chosenPracticeScope();
+  if (scope) {
+    paper = drawScoped(scope);
+    resetTiming();
+    return;
+  }
   const topics = shuffled(BANK.part1.filter(item => allowedQuestions(item, "questions").length)).slice(0,3);
   const cards = BANK.cards.filter(card => inSelectedPool(card) && card.prompt);
   const linked = cards.filter(card => allowedQuestions(card, "discussion").length);
@@ -171,7 +216,7 @@ function resetTiming() {
   interviewPaused = false;
   stage = q = 0;
   deadline = null;
-  sharedPart1Clock = ExaminerReader.enabled();
+  sharedPart1Clock = ExaminerReader.enabled() && paper.questions.length > 0;
   remaining = stageSeconds() * 1000;
   started = everStarted = finished = false;
 }
@@ -183,7 +228,7 @@ function manualStages() {
     ...(discussionQuestions().length ? [6] : []), 7];
 }
 function nextStage() {
-  return paper.manual ? manualStages().find(s => s > stage) : stage + 1;
+  return paper.manual || paper.scope ? manualStages().find(s => s > stage) : stage + 1;
 }
 function buildPickedPaper() {
   const shorts = [...pickedShort.values()];
@@ -195,7 +240,7 @@ function buildPickedPaper() {
 }
 function paperText() {
   const items = [...paper.topics, ...(paper.card ? [paper.card] : [])];
-  const followups = paper.manual ? paper.followups : discussionQuestions().map(text =>
+  const followups = paper.followups || discussionQuestions().map(text =>
     ({text, evidence:QuestionCatalog.questionRecords(paper.card, text)}));
   const entries = [
     ...items.map(item => ({text:item.topic || item.prompt, evidence:evidenceOf(item)})),
@@ -308,9 +353,24 @@ function libraryRow(item, title, label) {
 }
 function practiceLabel(part, text) {
   const status = PracticeProgress.status(part, text);
-  const caption = status === "done" ? t("Practised", "已练") :
-    status === "new" ? t("Not practised", "未练") : t("History pending", "记录待确认");
+  const caption = status === "done" ? t("Practised in a mock", "已模考") :
+    status === "prepared" ? t("Prepared · no mock yet", "已准备 · 未模考") :
+    status === "new" ? t("Not practised", "未练习") : t("History pending", "记录待确认");
   return textElement("span", caption, "practiceStatus " + status);
+}
+function appendPreparation(container, part, texts, topic) {
+  const available = texts.filter(text => PracticeProgress.status(part, text) !== "done");
+  if (!available.length) return;
+  const value = available.some(text => PracticeProgress.status(part, text) !== "prepared");
+  const label = topic ? (value ? t("Prepare this topic", "标记整组已准备") : t("Clear topic preparation", "取消整组准备")) :
+    (value ? t("Mark as prepared", "标记已准备") : t("Clear preparation", "取消准备"));
+  const button = textElement("button", label, "libraryParent");
+  button.type = "button";
+  button.dataset.preparation = topic ? "topic" : "question";
+  button.setAttribute("aria-label", label + " · " + (topic || texts[0]));
+  button.disabled = !PracticeProgress.editable();
+  button.onclick = () => PracticeProgress.prepare(part, topic ? [...available, topic] : available, value);
+  container.append(button);
 }
 function renderLibrary() {
   const list = byId("libraryList");
@@ -321,8 +381,9 @@ function renderLibrary() {
   const filter = byId("practice-filter");
   byId("practice-label").textContent = t("Practice history", "练习记录");
   filter.options[0].text = t("All questions", "全部题目");
-  filter.options[1].text = t("Not practised", "未练");
-  filter.options[2].text = t("Practised", "已练");
+  filter.options[1].text = t("Not practised", "未练习");
+  filter.options[2].text = t("Prepared · no mock yet", "已准备 · 未模考");
+  filter.options[3].text = t("Practised in a mock", "已模考");
   const message = PracticeProgress.message();
   byId("practice-warning").textContent = message;
   byId("practice-retry").hidden = !message;
@@ -335,6 +396,7 @@ function renderLibrary() {
     for (const entry of entries) {
       const row = libraryRow(entry, entry.text, pickQuestion(isPart1 ? pickedShort : pickedFollowups, entry));
       row.append(practiceLabel(part, entry.text));
+      appendPreparation(row, part, [entry.text]);
       for (const parent of entry.parents) {
         const hasParent = isPart1 || inSelectedPool(parent);
         const link = textElement(hasParent ? "button" : "span", (isPart1 ? t("Topic · ", "所属话题 · ") : t("Cue card · ", "所属题卡 · ")) +
@@ -368,6 +430,8 @@ function renderLibrary() {
       }
       const row = libraryRow(item, item.topic || item.prompt, label);
       if (!isPart1 || topicOnly) row.append(practiceLabel(part, item.topic || item.prompt));
+      appendPreparation(row, part, isPart1 && item.questions.length ? item.questions : [item.topic || item.prompt],
+                        isPart1 ? item.topic : null);
       row.id = "library-" + (isPart1 ? "topic-" + BANK.part1.indexOf(item) : "card-" + BANK.cards.indexOf(item));
       row.tabIndex = -1;
       if (!isPart1) {
@@ -381,6 +445,7 @@ function renderLibrary() {
         for (const entry of children) {
           const line = document.createElement("li");
           line.append(pickQuestion(pickedShort, entry), libraryCounts(entry), practiceLabel(part, entry.text));
+          appendPreparation(line, part, [entry.text]);
           appendEvidence(line, entry);
           lines.append(line);
         }
@@ -436,7 +501,7 @@ function renderPreview() {
   for (const topic of paper.topics) {
     const row = document.createElement("li");
     summaryItem(row, topic, topic.topic);
-    if (paper.manual) {
+    if (paper.manual || paper.scope) {
       const questions = document.createElement("ul");
       for (const question of paper.questions.filter(x => x.topic === topic.topic && !x.topicOnly)) {
         const entry = textElement("li", question.text);
@@ -454,7 +519,7 @@ function renderPreview() {
   discussion.replaceChildren();
   for (const [i, text] of discussionQuestions().entries()) {
     const row = textElement("li", text);
-    if (paper.manual) {
+    if (paper.followups) {
       const follow = paper.followups[i];
       row.append(textElement("div", follow.parents.map(card => card.prompt).join(" / "), "libraryCount"));
       appendEvidence(row, follow);
@@ -500,7 +565,7 @@ function cueCard() {
   if (ul.childElementCount) byId("words").append(ul);
 }
 function discussionParent() {
-  return paper.manual ? paper.followups[q].parents.find(card => card === paper.card) || paper.followups[q].parents[0] : paper.card;
+  return paper.followups ? paper.followups[q].parents.find(card => card === paper.card) || paper.followups[q].parents[0] : paper.card;
 }
 // Bank identifiers belong in review materials; the examiner asks the question itself.
 function spokenQuestion(text) {
@@ -584,7 +649,7 @@ function renderScript() {
   byId("prevQ").textContent = t("Previous question","上一题"); byId("nextQ").textContent = t("Next question","下一题");
 }
 function clockUpdate() {
-  if (!paper || !paper.manual && (!paper.questions.length || !paper.card?.discussion?.length)) return;
+  if (!paper || !paper.manual && !paper.scope && (!paper.questions.length || !paper.card?.discussion?.length)) return;
   const recorded = Recorder.liveSeconds();
   const capturing = recorded !== null;
   const label = capturing ? t("Recording","录音中") : t("Not recording","未录音");
@@ -642,6 +707,32 @@ function selectionSummary(selected, options, labelFor, allLabel) {
   if (selected.length === 1) return labelFor(selected[0]);
   return t(selected.length + " selected", "已选 " + selected.length + " 项");
 }
+function renderMockScope() {
+  const control = byId("mockScope");
+  control.hidden = workspaceView !== "mock";
+  if (control.hidden) return;
+  byId("mockScopeLabel").textContent = t("Practice states", "模考范围");
+  byId("mockScopeNew").textContent = t("Not practised", "未练习");
+  byId("mockScopePrepared").textContent = t("Prepared · no mock yet", "已准备 · 未模考");
+  byId("mockScopeDone").textContent = t("Mock completed", "已模考");
+  const scope = chosenPracticeScope();
+  byId("mockScopeValue").textContent = scope === null ? t("All questions", "全部题目") :
+    [...control.querySelectorAll("input:checked + span")].map(label => label.textContent).join(" + ") || t("None", "未选择");
+  byId("mockScopeRetry").hidden = true;
+  if (!scope) return;
+  const pool = scopedPool(scope);
+  const available = pool.topics.length || pool.cards.length || pool.discussions.size;
+  byId("generate").disabled = !available;
+  const note = byId("sourceAvailability");
+  const history = pool.unknown && scope.length
+    ? PracticeProgress.message() || t("Reading practice history…", "正在读取练习记录…") : "";
+  byId("mockScopeRetry").hidden = !history;
+  byId("mockScopeRetry").textContent = t("Retry history", "重新读取练习记录");
+  const empty = !scope.length ? t("Select at least one practice state.", "请至少选择一种练习状态。") :
+    !available && !history ? t("No questions match. Change the practice states, source or location.", "没有符合条件的题目，请调整练习状态、来源或地区。") : "";
+  note.textContent = [empty, history].filter(Boolean).join(" ");
+  note.hidden = !note.textContent;
+}
 function renderSourceControls() {
   renderOptions(byId("publisherOptions"), poolOptions, selectedPools, publisherLabel);
   const regionChoices = mainlandOptions.length ? ["mainland", ...regionOptions] : regionOptions;
@@ -686,6 +777,7 @@ function renderSourceControls() {
   note.hidden = workspaceView === "talk" || !messages.length;
   note.textContent = messages.join(" ");
   byId("generate").disabled = !canDrawPart1 && !hasCards;
+  renderMockScope();
   byId("filterLabel").textContent = t("Question sources","题目来源");
   byId("libraryParts").setAttribute("aria-label", t("Speaking test part", "口试部分"));
 }
@@ -714,7 +806,7 @@ function render() {
   byId("sourceShishi").textContent = t("ShiShi AP Center · classroom versions of reported topics", "石室 AP 中心 · 回忆话题及课堂版追问");
   byId("sourceGuangzhou").textContent = t("Guangzhou Global Education · October reports by test centre", "广州环球教育 · 10 月按考点整理的考生回忆");
   byId("creditsLink").textContent = t("Sources and credits", "来源与致谢");
-  byId("footerText").textContent = t("Local mock · v0.1.2","本机模拟面试 · v0.1.2");
+  byId("footerText").textContent = t("Local mock · v__APP_VERSION__","本机模拟面试 · v__APP_VERSION__");
   if (workspaceView === "library" && hasBank) renderLibrary();
   if (!paper || workspaceView !== "mock") return;
   if (!candidate) renderPreview();
@@ -724,19 +816,24 @@ function render() {
   if (!discussionQuestions().length) missing.push("Part 3");
   const empty = missing.length === 3;
   const partial = missing.length > 0 && !paper.manual;
+  const unavailable = empty || partial && !paper.scope;
   byId("paperPreview").hidden = empty || candidate;
   byId("aiArea").hidden = byId("mockLinks").hidden = candidate && everStarted;
   byId("mockPanel").classList.toggle("candidate", candidate);
 
   byId("paperAvailability").hidden = !partial;
-  byId("paperAvailability").textContent = !partial ? "" : empty
+  byId("paperAvailability").textContent = !partial ? "" : paper.scope
+    ? (empty ? t("No questions in this selection. Change the practice states, source or location.",
+                 "所选范围内暂无题目，请调整练习状态、来源或地区。")
+             : t("This mock skips " + missing.join(", ") + ".", "本场跳过 " + missing.join("、") + "。"))
+    : empty
     ? t("No questions are available from this source yet. Choose another source to practise.",
         "本套试卷暂无题目。请调整来源后重新组卷。")
     : t("This source has no questions for " + missing.join(", ") + ". Choose another source for a complete interview.",
         "该来源暂缺 " + missing.join("、") + "。可查看已收录的话题，或选择其他来源进行完整模考。");
-  byId("mock-record-settings").hidden = byId("interviewDesk").hidden = byId("agenda").hidden = partial;
+  byId("mock-record-settings").hidden = byId("interviewDesk").hidden = byId("agenda").hidden = unavailable;
   const recordSwitch = byId("mock-record-toggle");
-  byId("recordingSection").hidden = byId("audioLink").hidden = partial || !recordSwitch.checked || (!everStarted && !startingInterview);
+  byId("recordingSection").hidden = byId("audioLink").hidden = unavailable || !recordSwitch.checked || (!everStarted && !startingInterview);
   recordSwitch.disabled = startingInterview || everStarted;
   byId("mock-record-label").textContent = t("Record interview", "面试录音");
   byId("mock-record-value").textContent = recordSwitch.checked ? t("On", "开") : t("Off", "关");
@@ -756,8 +853,8 @@ function render() {
   byId("mock-end").hidden = !everStarted || finished || stage === 7;
   byId("mock-end").textContent = t("End interview","结束面试");
   byId("toggle").disabled = startingInterview || (useVoice && !everStarted && !ExaminerReader.hasKey());
-  byId("scoreSection").hidden = partial || !finished;
-  if (partial) return;
+  byId("scoreSection").hidden = unavailable || !finished;
+  if (unavailable) return;
   byId("phaseNum").textContent = groups[stage] < 3 ? t("Part ","第 ") + (groups[stage]+1) + t(" / 3"," 部分 / 共 3 部分") : t("End of test","面试收尾");
   byId("stageTitle").textContent = candidate && !stage ? t("Introduction","开场") : names()[stage];
   byId("hint").textContent = finished || candidate ? "" : (lang === "zh" ? hintsZH : hintsEN)[stage];
@@ -771,7 +868,7 @@ function render() {
   byId("steps").replaceChildren();
   const sections = [t("Introduction & interview","开场与日常问答"),t("Cue card & long turn","题卡与个人陈述"),t("Discussion","深入讨论"),t("Closing","结束语")];
   sections.forEach((name,i) => {
-    if (paper.manual && !manualStages().some(s => groups[s] === i)) return;
+    if ((paper.manual || paper.scope) && !manualStages().some(s => groups[s] === i)) return;
     const li = document.createElement("li"); const small = document.createElement("small");
     li.textContent = i === 0 && !paper.questions.length ? names()[0] : name;
     small.textContent = [paper.questions.length ? "04:30" : "00:30","04:00","04:30","—"][i]; li.append(small);
@@ -815,7 +912,7 @@ function changeExaminerMode(event) {
   if (event.target.id === "examiner-live-toggle" && ExaminerReader.live()) byId("examiner-voice-toggle").checked = true;
   if (!ExaminerReader.enabled()) byId("examiner-live-toggle").checked = false;
   if (stage === 0 && !everStarted) {
-    sharedPart1Clock = ExaminerReader.enabled();
+    sharedPart1Clock = ExaminerReader.enabled() && paper.questions.length > 0;
     remaining = stageSeconds() * 1000;
   }
   saveExaminerPreference("examinerMode", ExaminerReader.live() ? "live" : ExaminerReader.enabled() ? "read" : "off");
@@ -908,6 +1005,13 @@ function changePaper(makePaper = generate) {
   if (workspaceView === "mock") render();
   else navigateWorkspace("mock");
 }
+byId("mockScopeOptions").onchange = () => {
+  if (!everStarted && !startingInterview && !paper?.manual && !Recorder.hasUnsavedAudio() && !Scorecard.hasNotes()) {
+    generate();
+  }
+  render();
+};
+byId("mockScopeRetry").onclick = PracticeProgress.refresh;
 byId("generate").onclick = () => changePaper();
 byId("buildPicked").onclick = () => changePaper(buildPickedPaper);
 byId("clearPicked").onclick = () => {
@@ -920,6 +1024,14 @@ byId("topicsView").onclick = () => { part1ByQuestion = false; renderLibrary(); }
 byId("practice-filter").onchange = renderLibrary;
 byId("practice-retry").onclick = PracticeProgress.refresh;
 window.addEventListener("practicehistorychange", () => {
+  if (workspaceView === "mock" && hasBank && chosenPracticeScope()) {
+    if (paper?.scopePending && !everStarted && !startingInterview) {
+      generate();
+      render();
+    } else {
+      renderSourceControls();
+    }
+  }
   if (workspaceView === "library" && hasBank) renderLibrary();
 });
 byId("questionsView").onclick = () => { part1ByQuestion = true; renderLibrary(); };
@@ -999,7 +1111,7 @@ function showWorkspace(view) {
   byId("talkPanel").hidden = view !== "talk";
   if (view === "mock" && hasBank && !paper) generate();
   render();
-  if (view === "library" && hasBank) void PracticeProgress.refresh();
+  if ((view === "library" || view === "mock") && hasBank) void PracticeProgress.refresh();
 
 }
 function navigateWorkspace(view) {

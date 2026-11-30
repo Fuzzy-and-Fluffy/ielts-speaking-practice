@@ -76,6 +76,17 @@ def prepare(paths, *, recorded_windows=False):
             raise ValueError()
     except ValueError:
         raise InputIssue("请选择考官页面导出的本场评分要求与试题 TXT。") from None
+    coaching_request = (
+        'Include a top-level coaching array with one entry for each substantive answer that could benefit from practice across Parts 1, 2 and 3. '
+        'Use the actual part number and a short English question or topic. '
+        'Each entry has part (1, 2 or 3), question, focus (one concrete change to how the answer is developed), drill (an actionable rehearsal step), idea (an optional brainstorming angle), example (a natural English improved answer preserving the original meaning and details), and quote (an optional exact candidate excerpt). '
+        'Write focus, drill and idea in the requested report language. '
+        'If speaker attribution is uncertain, give a question-based exercise and example instead. '
+        'Phrase all advice as suggestions; never attribute unverified speech, pauses or personal details to the candidate. '
+        'Label hypothetical details as possibilities. '
+        'Only cover answers for which usable material exists; use [] for insufficient evidence. '
+        'Examples are practice material, never evidence for a band.'
+    )
     return {
         "model": MODEL, "store": False, "modalities": ["text"],
         "messages": [{"role": "user", "content": [
@@ -86,7 +97,7 @@ def prepare(paths, *, recorded_windows=False):
                 "these windows may cover only part of the recording and do not prove who spoke or the exact words." if windows else
                 "Speaker roles are unverified on this shared microphone. Do not assign an examiner's words to the candidate."
             ) + " Return the finished JSON now, even for insufficient evidence. Use JSON null, never a promise to score later. "
-                "Use evidence only from the material you can identify."},
+                "Use evidence only from the material you can identify." + ("" if coaching_request in brief.partition("Interview paper / 本场试题")[0] else " " + coaching_request)},
             {"type": "input_audio", "input_audio": {"format": "wav", "data": base64.b64encode(audio).decode("ascii")}},
         ]}],
     }
@@ -182,6 +193,28 @@ def verified_excerpt(item, turns):
     return None
 
 
+def practice_coaching(value, candidate_turns):
+    if not isinstance(value, list):
+        return []
+    exercises = []
+    for entry in value[:32]:
+        if not isinstance(entry, dict) or type(entry.get("part")) is not int or entry["part"] not in (1, 2, 3):
+            continue
+        required = ("question", "focus", "drill", "example")
+        if any(not isinstance(entry.get(k), str) or not 0 < len(entry[k].strip()) <= 2400 for k in required):
+            continue
+        row = {key: entry[key].strip() for key in required}
+        row["part"] = entry["part"]
+        if isinstance(entry.get("idea"), str) and entry["idea"].strip():
+            row["idea"] = entry["idea"].strip()[:2400]
+        if isinstance(entry.get("quote"), str):
+            excerpt = verified_excerpt({"quote": entry["quote"][:2400]}, candidate_turns)
+            if excerpt:
+                row["excerpt"] = excerpt["observation"]
+        exercises.append(row)
+    return exercises
+
+
 def format_result(raw, *, candidate_turns=(), windows=()):
     result = incomplete()
     try:
@@ -218,6 +251,9 @@ def format_result(raw, *, candidate_turns=(), windows=()):
             result["answerWindows"] = [{"startMs": w["startMs"], "endMs": w["endMs"]} for w in windows]
         if any(row["evidence"] for row in result["criteria"].values()):
             result["attribution"] = "candidate-transcript"
+        coaching = practice_coaching(obj.get("coaching"), candidate_turns) if rated else []
+        if coaching:
+            result["coaching"] = coaching
         valid = True
     except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
         result, valid = incomplete(), False

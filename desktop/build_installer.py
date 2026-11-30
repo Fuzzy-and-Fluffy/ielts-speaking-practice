@@ -16,7 +16,8 @@ from zipfile import ZipFile
 
 DESKTOP = Path(__file__).resolve().parent
 ROOT = DESKTOP.parent
-VERSION = "0.1.2"
+sys.path.insert(0, str(ROOT))
+from app_version import VERSION
 PYTHON = "python-3.13.17-embed-amd64.zip"
 WIX = "wix314-binaries.zip"
 ASSETS = {
@@ -25,7 +26,7 @@ ASSETS = {
     WIX: ("https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/" + WIX,
           "6ac824e1642d6f7277d0ed7ea09411a508f6116ba6fae0aa5f2c7daa2ff43d31"),
 }
-APP_FILES = ("IELTS Speaking.html", "serve_examiner.py", "speaking_assessment.py",
+APP_FILES = ("app_version.py", "IELTS Speaking.html", "serve_examiner.py", "speaking_assessment.py",
              "key_settings.py", "local_bank.py", "import_studio.py", "bank_evidence.py", "realtime_voice.py",
              "talk_history.py", "recording_locations.py", "practice_history.py", "bank_transfer.py",
              "seasonal_merge.py", "seasonal-catalog-2026-09.json", "recall-2026-09.json",
@@ -95,7 +96,8 @@ def prepare_stage(stage, cache):
     subprocess.run([sys.executable, "-B", str(ROOT / "build.py"), "--shell-only"], check=True)
     for name in APP_FILES:
         shutil.copyfile(ROOT / name, stage / name)
-    shutil.copyfile(DESKTOP / "open_workbench.py", stage / "open_workbench.py")
+    for name in ("open_workbench.py", "update_feed.py", "apply_update.py"):
+        shutil.copyfile(DESKTOP / name, stage / name)
     (stage / "licenses").mkdir()
     for name in NOTICE_FILES:
         shutil.copyfile(ROOT / "licenses" / name, stage / "licenses" / name)
@@ -118,7 +120,7 @@ def author_msi(stage, wxs):
     node(product, "MediaTemplate", EmbedCab="yes", CompressionLevel="high")
     node(product, "Condition", Message="This application requires 64-bit Windows.").text = "Installed OR VersionNT64"
     node(product, "Condition", Message="For unattended installation, read the Microsoft runtime conditions in licenses/Python-Windows-Binary-Conditions.txt and set ACCEPTWINDOWSTERMS=1 to accept them.").text = (
-        'Installed OR ACTION="ADMIN" OR UILevel=5 OR ACCEPTWINDOWSTERMS="1"')
+        'Installed OR WIX_UPGRADE_DETECTED OR ACTION="ADMIN" OR UILevel=5 OR ACCEPTWINDOWSTERMS="1"')
     tree = node(product, "Directory", Id="TARGETDIR", Name="SourceDir")
     base = node(tree, "Directory", Id="LocalAppDataFolder")
     programs = node(base, "Directory", Id="UserPrograms", Name="Programs")

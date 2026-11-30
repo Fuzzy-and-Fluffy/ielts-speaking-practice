@@ -12,6 +12,12 @@ Open the library to start practising with the full seasonal bank offline. Each q
 
 Uninstall **IELTS Speaking Practice** from **Settings → Apps → Installed apps** after closing the launch window. Your question bank, recordings and preferences stay in your Windows user profile or the recording folder you selected.
 
+## Automatic updates
+
+Version 0.1.2 needs one manual upgrade using the Windows installer. From 0.1.3, opening the installed app checks this project's public GitHub Releases in the background and stages a newer Windows x64 MSI. After you finish saving practice and close the launch window, opening the Start shortcut again can apply the staged update and reopen the app. An existing practice session stays on its current version. The update check uses public release metadata and sends no practice content.
+
+The launcher verifies the release version and the SHA-256 digest reported by GitHub. Windows preview installers are unsigned. The preview channel accepts published numeric preview and stable releases; draft releases are skipped. If the install terms change, use the normal installer to review them. You can continue practising offline or while an update is unavailable.
+
 ## Build the MSI
 
 Use Python 3.11 or later on Windows. From the repository root run:

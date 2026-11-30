@@ -144,6 +144,57 @@ def check_filters(page, done_label, new_label):
     selector.select_option("all")
 
 
+def prepare_questions(page):
+    page.locator("#library-part1").click()
+    page.locator("#topicsView").click()
+    topic = page.locator("#libraryList > li").filter(has=page.get_by_role("heading", name="Cooking", exact=True))
+    topic.get_by_role("button", name="Prepare this topic").click()
+    choose_question_view(page)
+    selector = page.locator("#practice-filter")
+    assert selector.locator("option").count() == 4
+    selector.select_option("prepared")
+    for text in (SHORT, PAUSED):
+        expect(row(page, text).locator(".practiceStatus")).to_have_text("Prepared · no mock yet")
+    page.locator("#topicsView").click()
+    topic.get_by_role("button", name="Clear topic preparation").click()
+    expect(topic).to_have_count(0)
+    selector.select_option("all")
+    page.locator("#library-part2").click()
+    # A failed write leaves the previous state visible until a retry succeeds.
+    def refuse_once(route):
+        if "prepared" in route.request.post_data_json:
+            route.fulfill(status=500, json={"ok":False})
+        else:
+            route.continue_()
+    page.route("**/api/practice-history", refuse_once)
+    row(page,CUE).get_by_role("button",name="Mark as prepared").click()
+    expect(page.locator("#practice-warning")).to_contain_text("could not be saved")
+    expect(row(page,CUE).locator(".practiceStatus")).to_have_text("Not practised")
+    page.unroute("**/api/practice-history", refuse_once)
+    page.locator("#practice-retry").click()
+    expect(row(page,CUE).locator(".practiceStatus")).to_have_text("Prepared · no mock yet")
+    page.reload()
+    page.locator("#library-part2").click()
+    expect(row(page,CUE).locator(".practiceStatus")).to_have_text("Prepared · no mock yet")
+
+
+def check_file_preparation(browser):
+    page = browser.new_page(locale="en-AU")
+    try:
+        page.route("**/studio-bank.js*", lambda route: route.fulfill(content_type="text/javascript",
+                   body="const BANK = " + json.dumps(BANK) + ";"))
+        page.goto((ROOT / "IELTS Speaking.html").as_uri())
+        page.locator("#library-part2").click()
+        row(page,CUE).get_by_role("button", name="Mark as prepared").click()
+        expect(row(page,CUE).locator(".practiceStatus")).to_have_text("Prepared · no mock yet")
+        page.reload()
+        page.locator("#library-part2").click()
+        row(page,CUE).get_by_role("button", name="Clear preparation").click()
+        expect(row(page,CUE).locator(".practiceStatus")).to_have_text("Not practised")
+    finally:
+        page.close()
+
+
 def run():
     channel = os.environ.get("IELTS_BROWSER", "chrome")
     with TemporaryDirectory() as temp, sync_playwright() as playwright:
@@ -162,8 +213,9 @@ def run():
             browser = playwright.chromium.launch(channel=channel, env=env)
             try:
                 page = open_page(browser, first_url, "en-AU")
+                prepare_questions(page)
                 exercise(page)
-                check_filters(page, "Practised", "Not practised")
+                check_filters(page, "Practised in a mock", "Not practised")
             finally:
                 browser.close()
             with server(env) as second_url:
@@ -171,7 +223,8 @@ def run():
                 browser = playwright.chromium.launch(channel=channel, env=env)
                 try:
                     page = open_page(browser, second_url, "zh-CN")
-                    check_filters(page, "已练", "未练")
+                    check_filters(page, "已模考", "未练习")
+                    check_file_preparation(browser)
                 finally:
                     browser.close()
         assert not any((home / "recordings").rglob("*.wav"))
@@ -179,4 +232,4 @@ def run():
 
 if __name__ == "__main__":
     run()
-    print("PASS: timed answers persist across browser processes and ports; previews, paused questions and prep stay new.")
+    print("PASS: preparation, undo, save retry, mock precedence, three filters and standalone file persistence.")
