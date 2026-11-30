@@ -1,8 +1,7 @@
-"""Build a per-user Windows x64 MSI. Requires Windows, Python 3.11+ and .NET Framework 4.x csc."""
+"""Build a per-user Windows x64 MSI. Requires Windows and Python 3.11+ to build."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
-import os
 from pathlib import Path
 import shutil
 import struct
@@ -17,22 +16,22 @@ from zipfile import ZipFile
 
 DESKTOP = Path(__file__).resolve().parent
 ROOT = DESKTOP.parent
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 PYTHON = "python-3.13.17-embed-amd64.zip"
-WEBVIEW = "webview2-1.0.4370.26.zip"
 WIX = "wix314-binaries.zip"
 ASSETS = {
     PYTHON: ("https://www.python.org/ftp/python/3.13.17/" + PYTHON,
              "9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38"),
-    WEBVIEW: ("https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.4370.26/microsoft.web.webview2.1.0.4370.26.nupkg",
-              "1c0dacac84b70109b3fd42f90c53a0ba942abc3a87590d7a4e0ccd86e4a06cf4"),
     WIX: ("https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/" + WIX,
           "6ac824e1642d6f7277d0ed7ea09411a508f6116ba6fae0aa5f2c7daa2ff43d31"),
 }
 APP_FILES = ("IELTS Speaking.html", "serve_examiner.py", "speaking_assessment.py",
              "key_settings.py", "local_bank.py", "import_studio.py", "bank_evidence.py", "realtime_voice.py",
              "talk_history.py", "recording_locations.py", "seasonal_merge.py", "seasonal-catalog-2026-09.json",
-             "exam-catalog-2026-09.json", "public-source-links.json", "LICENSE", "THIRD_PARTY_NOTICES.md")
+             "exam-catalog-2026-09.json", "public-source-links.json", "INSTALL.md", "LICENSE", "THIRD_PARTY_NOTICES.md")
+NOTICE_FILES = ("Python-3.13.17-Windows.txt", "Python-3.13.17-Library-Notices.rst",
+                "Python-Windows-Binary-Conditions.txt", "WiX-3.14.1-LICENSE.txt",
+                "Speaking-Studio-LICENSE.txt", "Speaking-Studio-CONTENT_NOTICE.md")
 NAMESPACE = uuid.UUID("07a1cc63-5a82-4866-8890-c42fbf791821")
 
 
@@ -93,42 +92,30 @@ def prepare_stage(stage, cache):
     subprocess.run([sys.executable, "-B", str(ROOT / "build.py"), "--shell-only"], check=True)
     for name in APP_FILES:
         shutil.copyfile(ROOT / name, stage / name)
-    notices = ROOT / "licenses"
-    if not notices.is_dir() or not any(notices.iterdir()):
-        raise ValueError("Third-party license notices are missing")
-    shutil.copytree(notices, stage / "licenses")
+    shutil.copyfile(DESKTOP / "open_workbench.py", stage / "open_workbench.py")
+    (stage / "licenses").mkdir()
+    for name in NOTICE_FILES:
+        shutil.copyfile(ROOT / "licenses" / name, stage / "licenses" / name)
     runtime = stage / "runtime"
     runtime.mkdir()
     with ZipFile(cache / PYTHON) as archive:
         archive.extractall(runtime)
     # The isolated interpreter can import only its own libraries and the installed application.
     (runtime / "python313._pth").write_text("python313.zip\n.\n..\n", encoding="ascii")
-    with ZipFile(cache / WEBVIEW) as archive:
-        for name in ("Microsoft.Web.WebView2.Core.dll", "Microsoft.Web.WebView2.WinForms.dll"):
-            (stage / name).write_bytes(archive.read("lib/net462/" + name))
-        (stage / "WebView2Loader.dll").write_bytes(archive.read("runtimes/win-x64/native/WebView2Loader.dll"))
-        for name in ("LICENSE", "NOTICE"):
-            (stage / ("WebView2-" + name + ".txt")).write_bytes(archive.read(name + ".txt"))
     make_icon(stage / "workbench.ico")
-    compiler = Path(os.environ["WINDIR"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
-    subprocess.run([compiler, "/nologo", "/target:winexe", "/platform:x64", "/optimize+",
-                    "/out:" + str(stage / "Speaking-Workbench.exe"), "/win32icon:" + str(stage / "workbench.ico"),
-                    "/win32manifest:" + str(DESKTOP / "app.manifest"), "/r:System.Windows.Forms.dll", "/r:System.Drawing.dll",
-                    "/r:" + str(stage / "Microsoft.Web.WebView2.Core.dll"),
-                    "/r:" + str(stage / "Microsoft.Web.WebView2.WinForms.dll"),
-                    "/resource:" + str(DESKTOP / "appearance.js") + ",Appearance.js",
-                    DESKTOP / "Program.cs", DESKTOP / "ProcessJob.cs", DESKTOP / "DesktopPreferences.cs"], check=True)
 
 
 def author_msi(stage, wxs):
     wix = ET.Element("Wix", xmlns="http://schemas.microsoft.com/wix/2006/wi")
     node = ET.SubElement
-    product = node(wix, "Product", Id=guid("Product/" + VERSION), Name="IELTS Speaking Workbench", Language="1033",
+    product = node(wix, "Product", Id=guid("Product/" + VERSION), Name="IELTS Speaking Practice", Language="1033",
                    Version=VERSION, Manufacturer="Wondering Works", UpgradeCode=guid("Upgrade"))
     node(product, "Package", InstallerVersion="500", Compressed="yes", InstallScope="perUser", InstallPrivileges="limited")
     node(product, "MajorUpgrade", DowngradeErrorMessage="A newer version is already installed.")
     node(product, "MediaTemplate", EmbedCab="yes", CompressionLevel="high")
     node(product, "Condition", Message="This application requires 64-bit Windows.").text = "Installed OR VersionNT64"
+    node(product, "Condition", Message="For unattended installation, read the Microsoft runtime conditions in licenses/Python-Windows-Binary-Conditions.txt and set ACCEPTWINDOWSTERMS=1 to accept them.").text = (
+        'Installed OR ACTION="ADMIN" OR UILevel=5 OR ACCEPTWINDOWSTERMS="1"')
     tree = node(product, "Directory", Id="TARGETDIR", Name="SourceDir")
     base = node(tree, "Directory", Id="LocalAppDataFolder")
     programs = node(base, "Directory", Id="UserPrograms", Name="Programs")
@@ -138,7 +125,7 @@ def author_msi(stage, wxs):
     runtime = node(app, "Directory", Id="EmbeddedPython", Name="runtime")
     notices = node(app, "Directory", Id="LicenseNotices", Name="licenses")
     directories = {stage: app, stage / "runtime": runtime, stage / "licenses": notices}
-    feature = node(product, "Feature", Id="Workbench", Title="IELTS Speaking Workbench", Level="1")
+    feature = node(product, "Feature", Id="Workbench", Title="IELTS Speaking Practice", Level="1")
     for file in sorted(p for p in stage.rglob("*") if p.is_file()):
         rel = file.relative_to(stage).as_posix()
         ident = hashlib.sha256(rel.encode()).hexdigest()[:20]
@@ -147,7 +134,7 @@ def author_msi(stage, wxs):
         # Per-user component key paths keep repair/uninstall scoped to its installing account.
         node(component, "RegistryValue", Root="HKCU", Key="Software\\Wondering Works\\Speaking Workbench\\Install\\Files",
              Name=ident, Type="integer", Value="1", KeyPath="yes")
-        if file.name == "Speaking-Workbench.exe":
+        if file.name == "open_workbench.py":
             for directory in ("EmbeddedPython", "LicenseNotices", "INSTALLDIR", "UserPrograms"):
                 node(component, "RemoveFolder", Id="Cleanup" + directory, Directory=directory, On="uninstall")
         node(feature, "ComponentRef", Id=component.get("Id"))
@@ -155,7 +142,8 @@ def author_msi(stage, wxs):
     node(product, "Property", Id="ARPPRODUCTICON", Value="Workbench.ico")
     for folder, identifier in ((desktop, "Desktop"), (menu, "StartMenu")):
         component = node(folder, "Component", Id=identifier+"Link", Guid=guid(identifier))
-        shortcut = node(component, "Shortcut", Id=identifier+"Shortcut", Name="IELTS Speaking Workbench", Target="[INSTALLDIR]Speaking-Workbench.exe",
+        shortcut = node(component, "Shortcut", Id=identifier+"Shortcut", Name="IELTS Speaking Practice", Target="[EmbeddedPython]python.exe",
+                        Arguments='-B -X utf8 "[INSTALLDIR]open_workbench.py"',
                         WorkingDirectory="INSTALLDIR", Icon="Workbench.ico")
         node(shortcut, "ShortcutProperty", Key="System.AppUserModel.ID", Value="WonderingWorks.Speaking.Examiner")
         node(component, "RegistryValue", Root="HKCU", Key="Software\\Wondering Works\\Speaking Workbench\\Install", Name=identifier,
@@ -186,9 +174,17 @@ def main():
         author_msi(stage, source)
         obj = work / "workbench.wixobj"
         subprocess.run([wix / "candle.exe", "-nologo", "-arch", "x64", "-out", obj, source], check=True)
-        built = work / ("IELTS-Speaking-Workbench-" + VERSION + "-Windows-x64.msi")
+        agreement = work / "agreement.rtf"
+        template = (DESKTOP / "distribution.rtf").read_text(encoding="ascii")
+        terms = (stage / "licenses/Python-Windows-Binary-Conditions.txt").read_text(encoding="ascii")
+        escaped = terms.replace("\\", "\\\\").replace("{", "\\{").replace("}", "\\}")
+        marker = "@PYTHON_WINDOWS_BINARY_CONDITIONS@"
+        if template.count(marker) != 1:
+            raise ValueError("The installer agreement must include the Windows runtime conditions")
+        agreement.write_text(template.replace(marker, escaped.replace("\n", r"\par " + "\n")), encoding="ascii")
+        built = work / ("IELTS-Speaking-Practice-" + VERSION + "-Windows-x64.msi")
         subprocess.run([wix / "light.exe", "-nologo", "-ext", str(wix / "WixUIExtension.dll"), "-cultures:en-us",
-                        "-dWixUILicenseRtf=" + str(DESKTOP / "distribution.rtf"),
+                        "-dWixUILicenseRtf=" + str(agreement),
                         "-out", built, obj], check=True)
         target = args.output / built.name
         shutil.copyfile(built, target)

@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark">
-<title>IELTS Speaking · Examiner</title><style>/* STYLE */
+<title>IELTS Speaking Practice</title><style>/* STYLE */
 /* TALK_STYLE */</style></head>
 <body>
-<header><div class="bar"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b>IELTS Speaking</b></div><div class="settings"><label><span id="langLabel"></span><select id="language" aria-label="Language / 语言"><option value="en">English</option><option value="zh">中文</option></select></label><label><span id="sizeLabel"></span><select id="size"></select></label></div><button id="key-settings-open" aria-haspopup="dialog" type="button" hidden></button></div></header>
+<header><div class="bar"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b>IELTS Speaking Practice</b></div><div class="settings"><label><span id="langLabel"></span><select id="language" aria-label="Language / 语言"><option value="en">English</option><option value="zh">中文</option></select></label><label><span id="sizeLabel"></span><select id="size"></select></label></div><button id="key-settings-open" aria-haspopup="dialog" type="button" hidden></button></div></header>
 <dialog id="key-settings" aria-labelledby="key-settings-title"><form method="dialog">
 <h2 id="key-settings-title"></h2>
 <div id="desktop-microphone" hidden><label for="microphone-access" id="microphone-access-label"></label>
@@ -112,6 +112,6 @@
 </div>
 <p id="ai-status" role="status"></p><div id="ai-result"></div><button id="ai-save" type="button" hidden></button>
 </div></section></div>
-<footer><a href="https://github.com/Fuzzy-and-Fluffy/ielts-speaking-workbench/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer" id="creditsLink"></a><span id="footerText"></span></footer>
+<footer><a href="https://github.com/Fuzzy-and-Fluffy/ielts-speaking-practice/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer" id="creditsLink"></a><span id="footerText"></span></footer>
 <script src="studio-bank.js"></script><script>/* AUTOSAVE */</script><script>/* RECORDER */</script><script>/* SCORE */</script><script>/* CATALOG */</script><script>/* EXAMINER_AUDIO */</script><script>/* LIVE_EXAMINER */</script><script>/* EXAMINER_READER */</script><script>/* APP */</script><script>/* WEB_SCORE */</script><script>/* TALK_REVIEW */</script><script>/* TALK_HISTORY */</script><script>/* TALK_CAPTURE */</script><script>/* TALK_VOICE_NOTES */</script><script>/* TALK */</script>
 </body></html>

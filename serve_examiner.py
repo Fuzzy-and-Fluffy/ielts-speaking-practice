@@ -566,7 +566,8 @@ def show_url(port, open_browser):
     url = f"http://localhost:{port}/"
     print(url, flush=True)
     if open_browser:
-        webbrowser.open(url, new=2)
+        if not webbrowser.open(url, new=2):
+            print("Open the address above in your browser. 请复制上方地址到浏览器打开。", flush=True)
 
 
 def main():

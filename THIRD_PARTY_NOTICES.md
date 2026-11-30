@@ -1,6 +1,6 @@
 # Credits and third-party notices
 
-Wondering Works publishes the original workbench application under the [GNU General Public License version 3](LICENSE). The following authors, publishers and component owners retain their respective rights. The workbench is an independent practice tool. Its practice estimates carry no IELTS certification.
+Wondering Works publishes IELTS Speaking Practice under the [GNU General Public License version 3](LICENSE). The following authors, publishers and component owners retain their respective rights. The workbench is an independent practice tool. Its practice estimates carry no IELTS certification.
 
 ## Question banks and source links
 
@@ -24,7 +24,6 @@ The citations identify the publisher of each listing or report. Related classroo
 | Component | Attribution and terms |
 | --- | --- |
 | CPython 3.13.17 embedded distribution, Windows x64 | Python Software Foundation and contributors. The [complete Windows distribution license](licenses/Python-3.13.17-Windows.txt) covers the interpreter, historical notices and bundled components, including libffi's permissive notice. Additional notices for the standard library and its dependencies are in [CPython's version-matched library notices](licenses/Python-3.13.17-Library-Notices.rst). Microsoft's [Windows binary conditions](licenses/Python-Windows-Binary-Conditions.txt) apply to the Microsoft Distributable Code in this build. The [release files](https://www.python.org/ftp/python/3.13.17/) and [CPython source](https://github.com/python/cpython/tree/v3.13.17) identify this exact distribution. |
-| Microsoft Edge WebView2 SDK 1.0.4370.26 | Copyright Microsoft Corporation. The desktop wrapper uses the managed Core and WinForms assemblies and the x64 WebView2 loader from the [NuGet package](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4370.26). The [package license](licenses/WebView2-SDK-LICENSE.txt) permits binary redistribution and the [third-party notices](licenses/WebView2-SDK-NOTICE.txt) accompany the SDK components. The browser engine is supplied separately through the [Microsoft WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). |
 | WiX Toolset 3.14.1 | Copyright .NET Foundation and contributors. WiX builds the Windows installer. The WiX installer dialogs, images and UI custom action come from its UI extension. Their [Microsoft Reciprocal License](licenses/WiX-3.14.1-LICENSE.txt) accompanies them. [Download the matching WiX source archive](https://github.com/wixtoolset/wix3/archive/refs/tags/wix3141rtm.zip) or [browse the original sources](https://github.com/wixtoolset/wix3/tree/wix3141rtm/src/ext/UIExtension). |
 
 ## Development tools
@@ -33,4 +32,4 @@ Automated browser checks use [Playwright for Python](https://github.com/microsof
 
 ## Corrections
 
-If an attribution or source link needs correction, [open an issue](https://github.com/Fuzzy-and-Fluffy/ielts-speaking-workbench/issues) with the source URL and the relevant file or screen. Please keep personal answers, recordings and API keys off the issue tracker.
+If an attribution or source link needs correction, [open an issue](https://github.com/Fuzzy-and-Fluffy/ielts-speaking-practice/issues) with the source URL and the relevant file or screen. Please keep personal answers, recordings and API keys off the issue tracker.
