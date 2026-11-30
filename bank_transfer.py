@@ -21,6 +21,8 @@ LINKS = "public-source-links.json"
 OVERLAYS = ("seasonal-catalog-2026-09.json", "exam-catalog-2026-09.json",
             "shared-practice-2026-09.json", "seasonal-private-2026-09.json", "question-aliases-2026-09.json")
 INDEXES = (*OVERLAYS[:2], LINKS)
+SHARED_BANK = "shared-bank-2026-09.json"
+SHARED_COMPONENTS = {"studio":BASE, "exam":OVERLAYS[1], "seasonal":OVERLAYS[3], "aliases":OVERLAYS[4]}
 FILES = {BASE, RECALL, OVERLAP, LINKS, *OVERLAYS}
 FORMAT = "ielts-speaking-practice-bank-v1"
 FINGERPRINTS = Path(__file__).with_name("question-fingerprints-2026-09.json")
@@ -34,10 +36,20 @@ def read_json(path):
 
 def loose_files(directory, catalog_directory, overrides=()):
     result = {}
+    packaged = {}
+    shared = catalog_directory / SHARED_BANK
+    if shared.is_file():
+        material = read_json(shared)
+        if material["season"] != SEASON:
+            raise ValueError("Unexpected shared-bank season")
+        packaged = {name: material[key] for key, name in SHARED_COMPONENTS.items()}
     for name in FILES:
         if name in overrides or (name == OVERLAP and RECALL in overrides):
             continue
         file = directory / name
+        if not file.is_file() and name in packaged:
+            result[name] = packaged[name]
+            continue
         can_fallback = name in (*INDEXES, OVERLAYS[2], RECALL) or (
             name == OVERLAP and not (directory / RECALL).is_file())
         if not file.is_file() and can_fallback:
