@@ -113,6 +113,7 @@ const ExaminerReader = (() => {
           resumeClock = false;
         }
         state = next === "done" && listen ? "listening" : next;
+        if (next === "done") markCurrentPractice();
         detail = typeof diagnostic === "string" ? diagnostic : "";
         renderControls(); clockUpdate();
         if (epoch === token && isLive && next === "done") {

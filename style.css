@@ -87,6 +87,10 @@ button,select,input,textarea{font:inherit;color:inherit}button,select{border:1px
 #libraryBuilder{position:sticky;top:0;z-index:1;padding:8px 0;background:var(--bg);border-bottom:1px solid var(--line)}
 #pickedCount{font-variant-numeric:tabular-nums}
 #part1Layout{margin-top:12px}
+.practiceFilter{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;margin-top:.75rem}
+.practiceStatus{display:inline-block;color:var(--soft);font-size:.95rem}
+.practiceStatus.done{color:var(--accent);font-weight:600}
+.questionChoices .practiceStatus{margin-inline-start:1.75rem}
 #part1Layout button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--selected)}
 .libraryPick{display:flex;align-items:baseline;gap:8px;cursor:pointer;min-height:2rem}
 .libraryPick input{flex:none;width:1.15rem;height:1.15rem;accent-color:var(--accent)}

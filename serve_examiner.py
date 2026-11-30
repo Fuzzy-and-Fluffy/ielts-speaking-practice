@@ -24,6 +24,7 @@ import key_settings
 import realtime_voice
 import talk_history
 import recording_locations
+import practice_history
 
 
 ROOT = Path(__file__).resolve().parent
@@ -34,6 +35,7 @@ ROUTES = {"/", "/template.html", "/" + PAGE.name}
 INSTANCE = hashlib.sha256(os.fsencode(os.path.normcase(str(ROOT))) + Path(__file__).read_bytes()
                           + Path(scoring.__file__).read_bytes() + Path(realtime_voice.__file__).read_bytes()
                           + Path(talk_history.__file__).read_bytes() + Path(recording_locations.__file__).read_bytes()
+                          + Path(practice_history.__file__).read_bytes()
                           + Path(local_bank.__file__).read_bytes() + Path(seasonal_merge.__file__).read_bytes()).hexdigest()
 SESSION_ID = r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
 SESSION_ROUTE = re.compile(r"/api/recordings/(" + SESSION_ID + r")/(start|chunks/(?:0|[1-9][0-9]{0,6})|markers|wav|finish)")
@@ -132,7 +134,7 @@ def save_start(folder, data):
         atomic_write(folder / "paper.txt", data["paper"].encode())
         atomic_write(folder / "assessment.txt", data["brief"].encode())
         save_json(folder / "markers.json", {"recordedAt":recorded_at, "durationMs":0, "segments":[]})
-        save_json(manifest, {**header, "status":"partial"})
+        save_json(manifest, {**header, "status":"partial", "practiceHistoryVersion":1})
     return {"ok": True, "folder": str(folder)}
 
 
@@ -431,11 +433,14 @@ class ExaminerHandler(BaseHTTPRequestHandler):
             bank_install = self.path == "/api/bank/install"
             voice_session = self.path == "/api/voice/session"
             history = talk_history.ROUTE.fullmatch(self.path)
+            practice = self.path == practice_history.ROUTE
             history_list = self.path == talk_history.LIST
-            require(match or is_scoring or bank_install or voice_session or history or history_list,
+            require(match or is_scoring or bank_install or voice_session or history or history_list or practice,
                     "Unknown recording route.", 404)
             action = match.group(2) if match else ""
             content_type, limit = "application/json", 8192 if is_scoring else 4 * 1024 * 1024
+            if practice:
+                limit = 64 * 1024
             if history and history.group(2).startswith("chunks/"):
                 content_type, limit = "application/octet-stream", 4 * 1024 * 1024
             elif voice_session:
@@ -462,6 +467,12 @@ class ExaminerHandler(BaseHTTPRequestHandler):
                 except (OSError, ValueError, KeyError, TypeError, http.client.HTTPException):
                     raise SaveError(503, "Question bank download failed. Check your connection and try again.") from None
                 result = {"ok": True}
+            elif practice:
+                data = json_object(raw)
+                require(not data or (set(data) == {"part", "text"} and type(data["part"]) is int
+                        and data["part"] in (1, 2, 3) and practice_history.valid_text(data["text"])),
+                        "Invalid practice entry. Select a question from the question bank.")
+                result = practice_history.handle(data, SESSION_ID)
             elif is_scoring:
                 result = process_scoring(self.path, json_object(raw))
             elif voice_session:
@@ -488,7 +499,9 @@ class ExaminerHandler(BaseHTTPRequestHandler):
         except (SaveError, realtime_voice.VoiceError, talk_history.HistoryError) as exc:
             status, result = exc.status, {"ok":False, "error":str(exc)}
         except (OSError, sqlite3.Error, ValueError, AttributeError, RecursionError):
-            message = ("无法读取或保存自由对话。请检查本机存储空间和录音文件夹权限。"
+            message = ("无法读取或保存练习进度。请检查本机存储空间和文件权限后重试。"
+                       if self.path == practice_history.ROUTE else
+                       "无法读取或保存自由对话。请检查本机存储空间和录音文件夹权限。"
                        if self.path.startswith("/api/talk-history/") else
                        "无法读取本机评分资料。请检查录音文件夹和文件权限。"
                        if self.path in SCORING_PATHS else
