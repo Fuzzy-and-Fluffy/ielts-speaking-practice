@@ -94,6 +94,16 @@ def run():
                 page.locator("#library-part2").click()
                 expect(page.locator("#libraryList")).to_contain_text(cue)
                 assert not page.locator("notebook").count() and local_bank.load_catalogue() == bank
+                previous = page.evaluate("""async () => (await fetch("/api/practice-history", {method:"POST",
+                    headers:{"Content-Type":"application/json"}, body:JSON.stringify({part:2,
+                    texts:["Earlier cover heading"], prepared:true})})).json()""")
+                assert previous["ok"]
+                page.reload()
+                page.locator("#library-part2").click()
+                page.locator("#practice-filter").select_option("prepared")
+                expect(page.locator("#libraryList")).to_contain_text("Describe the cover")
+                page.locator("#libraryList").get_by_role("button", name="Clear preparation").click()
+                expect(page.locator("#libraryList > li")).to_have_count(0)
                 receipt = page.evaluate("""async () => (await fetch("/api/practice-history", {method:"POST",
                     headers:{"Content-Type":"application/json"},body:JSON.stringify({part:2,text:"Earlier cover heading"})})).json()""")
                 assert receipt["ok"]

@@ -482,8 +482,7 @@ class ExaminerHandler(BaseHTTPRequestHandler):
                 result = {"ok": True, **receipt}
             elif practice:
                 data = json_object(raw)
-                require(not data or (set(data) == {"part", "text"} and type(data["part"]) is int
-                        and data["part"] in (1, 2, 3) and practice_history.valid_text(data["text"])),
+                require(practice_history.valid_request(data),
                         "Invalid practice entry. Select a question from the question bank.")
                 result = practice_history.handle(data, SESSION_ID)
             elif is_scoring:

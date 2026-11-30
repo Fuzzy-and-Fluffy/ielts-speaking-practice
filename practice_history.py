@@ -4,6 +4,7 @@ import json
 import re
 import sqlite3
 import stat
+import unicodedata
 
 import recording_locations
 
@@ -16,6 +17,24 @@ INSERT = "INSERT OR IGNORE INTO practiced(part, text) VALUES (?, ?)"
 def valid_text(value):
     return (isinstance(value, str) and 0 < len(value.strip()) <= 4096
             and not any(ord(c) < 32 or 0xD800 <= ord(c) <= 0xDFFF for c in value.strip()))
+
+
+def question_key(text):
+    normalized = unicodedata.normalize("NFKC", text).lower().replace("‘", "'").replace("’", "'")
+    return " ".join(normalized.split()).rstrip("?.!").strip()
+
+
+def valid_request(data):
+    if not data:
+        return True
+    if type(data.get("part")) is not int or data["part"] not in (1, 2, 3):
+        return False
+    if set(data) == {"part", "text"}:
+        return valid_text(data["text"])
+    if set(data) != {"part", "texts", "prepared"} or type(data["prepared"]) is not bool:
+        return False
+    return (isinstance(data["texts"], list) and 0 < len(data["texts"]) <= 1024
+            and all(valid_text(text) and question_key(text) for text in data["texts"]))
 
 
 def paper_questions(text):
@@ -151,12 +170,23 @@ def handle(data, session_pattern):
     directory.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(directory / "practice-history.sqlite3", timeout=10)) as db:
         db.execute("CREATE TABLE IF NOT EXISTS practiced(part INTEGER, text TEXT, PRIMARY KEY(part, text))")
+        db.execute("CREATE TABLE IF NOT EXISTS prepared(part INTEGER, key TEXT, text TEXT, PRIMARY KEY(part, key))")
         if data:
             with db:
-                db.execute(INSERT, (data["part"], data["text"].strip()))
+                if "prepared" not in data:
+                    db.execute(INSERT, (data["part"], data["text"].strip()))
+                elif data["prepared"]:
+                    db.executemany("INSERT OR IGNORE INTO prepared(part,key,text) VALUES (?,?,?)",
+                                   [(data["part"], question_key(text), text.strip()) for text in data["texts"]])
+                else:
+                    db.executemany("DELETE FROM prepared WHERE part=? AND key=?",
+                                   [(data["part"], question_key(text)) for text in data["texts"]])
             return {"ok": True}
         db.execute("CREATE TABLE IF NOT EXISTS imported(folder TEXT PRIMARY KEY, stamp TEXT, incomplete INTEGER)")
         incomplete = backfill(db, session_pattern)
         items = [{"part": part, "text": text} for part, text in db.execute(
             "SELECT part, text FROM practiced ORDER BY part, text")]
-        return {"ok": True, "items": items, **({"incomplete": True} if incomplete else {})}
+        prepared = [{"part": part, "text": text} for part, text in db.execute(
+            "SELECT part, text FROM prepared ORDER BY part, text")]
+        return {"ok": True, "items": items, **({"prepared": prepared} if prepared else {}),
+                **({"incomplete": True} if incomplete else {})}

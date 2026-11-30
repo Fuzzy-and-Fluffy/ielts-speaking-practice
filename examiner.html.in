@@ -43,6 +43,13 @@
 <div class="filterPanel" role="group" aria-labelledby="regionLabel">
 <div class="filterActions"><button id="region-all" type="button"></button><button id="region-none" type="button"></button></div>
 <div class="filterOptions" id="regionOptions"></div></div></details>
+<details class="filterDropdown" id="mockScope" name="paper-filters" hidden>
+<summary><span id="mockScopeLabel"></span><strong id="mockScopeValue"></strong></summary>
+<div class="filterPanel" role="group" aria-labelledby="mockScopeLabel"><div class="filterOptions" id="mockScopeOptions">
+<label><input type="checkbox" value="new" checked><span id="mockScopeNew"></span></label>
+<label><input type="checkbox" value="prepared" checked><span id="mockScopePrepared"></span></label>
+<label><input type="checkbox" value="done" checked><span id="mockScopeDone"></span></label>
+</div><button id="mockScopeRetry" type="button" hidden></button></div></details>
 <div class="paperActions"><button id="generate" type="button" class="primary"></button></div>
 </div>
 <p id="sourceAvailability" role="status" hidden></p>
@@ -64,7 +71,7 @@
 <button id="library-part1" type="button">Part 1</button><button id="library-part2" type="button">Part 2</button><button id="library-part3" type="button">Part 3</button></div>
 <div id="libraryBuilder"><span id="pickedCount" role="status"></span><button type="button" id="buildPicked" class="primary"></button><button type="button" id="clearPicked"></button></div>
 <div id="part1Layout"><button type="button" id="topicsView"></button><button type="button" id="questionsView"></button></div>
-<div class="practiceFilter"><label><span id="practice-label"></span> <select id="practice-filter"><option value="all"></option><option value="new"></option><option value="done"></option></select></label><span id="practice-warning" role="status"></span><button type="button" id="practice-retry" hidden></button></div>
+<div class="practiceFilter"><label><span id="practice-label"></span> <select id="practice-filter"><option value="all"></option><option value="new"></option><option value="prepared"></option><option value="done"></option></select></label><span id="practice-warning" role="status"></span><button type="button" id="practice-retry" hidden></button></div>
 <p id="libraryScope"></p>
 <ol id="libraryList"></ol><p id="libraryEmpty" hidden></p>
 </section>

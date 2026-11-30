@@ -1,5 +1,6 @@
 import argparse
 from pathlib import Path
+from app_version import VERSION
 from local_bank import browser_script
 
 root = Path(__file__).resolve().parent
@@ -30,4 +31,4 @@ for slot, filename in {
     marker = f"/* {slot} */"
     assert page.count(marker) == 1, f"Missing or duplicate {slot} slot"
     page = page.replace(marker, (root / filename).read_text(encoding="utf-8"))
-(root / "IELTS Speaking.html").write_text(page, encoding="utf-8")
+(root / "IELTS Speaking.html").write_text(page.replace("__APP_VERSION__", VERSION), encoding="utf-8")

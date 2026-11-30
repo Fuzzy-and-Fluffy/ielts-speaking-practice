@@ -97,6 +97,21 @@ class PracticeHistoryTest(unittest.TestCase):
         self.assertEqual(self.post(self.start(), ROUTE, {}), {"ok": True, "items": [
             {"part": 1, "text": "Do you cook?"}]})
 
+    def test_preparation_is_reversible_atomic_and_independent_of_mock_history(self):
+        questions = ["Do you cook?", "When do you cook?"]
+        operation = {"part":1, "texts":questions, "prepared":True}
+        self.post(self.port, ROUTE, operation)
+        self.post(self.port, ROUTE, operation)
+        self.assertEqual(self.post(self.start(), ROUTE, {}), {"ok":True, "items":[],
+                         "prepared":[{"part":1, "text":q} for q in questions]})
+        self.post(self.port, ROUTE, {"part":1,"text":questions[0]})
+        self.post(self.port, ROUTE, {**operation,"texts":[questions[0], " "],"prepared":False}, expected=400)
+        self.assertEqual(len(self.post(self.port, ROUTE, {})["prepared"]), 2)
+        self.post(self.port, ROUTE, {**operation, "prepared":False, "texts":["DO YOU COOK.", questions[1]]})
+        self.assertEqual(self.post(self.port, ROUTE, {}), {"ok":True, "items":[{"part":1, "text":questions[0]}]})
+        for value in (None, 1, "true"):
+            self.post(self.port, ROUTE, {**operation, "prepared":value}, expected=400)
+
     def test_archive_backfill_checks_actual_questions_and_recovers_independent_sessions(self):
         folder = self.root / str(uuid.uuid4())
         labels = [("0-0", "Introduction"), ("1-1", "Part 1 · Do you cook?"),
