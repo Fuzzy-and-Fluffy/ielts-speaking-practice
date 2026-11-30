@@ -30,7 +30,9 @@ def run():
             "part1":[{"topic":"A paper cover", "questions":["What is on its cover?"]}],
             "cards":[{"prompt":"Describe the cover", "discussion":["What makes a cover durable?"]}]}
     catalog = {"season":transfer.SEASON, "sources":{}, "entries":[]}
-    packet = {"format":transfer.FORMAT, "files":{transfer.BASE:base, transfer.INDEXES[0]:catalog,
+    headings = {"season":transfer.SEASON, "sources":{"src":record}, "entries":[
+        {"part":2, "title":"Earlier cover heading", "aliases":["Describe the cover"], "sources":["src"]}]}
+    packet = {"format":transfer.FORMAT, "files":{transfer.BASE:base, transfer.INDEXES[0]:headings, transfer.OVERLAYS[2]:catalog,
               transfer.INDEXES[1]:catalog, transfer.LINKS:[]}}
     with TemporaryDirectory() as folder:
         root = Path(folder)
@@ -38,7 +40,9 @@ def run():
         lookup.write_text(json.dumps(index), encoding="utf-8")
         token = "isolated-bank-test"
         with patch.object(transfer, "FINGERPRINTS", lookup), patch.dict(os.environ,
-                SPEAKING_WORKBENCH_BANK_DIR=str(root / "bank"), IELTS_DESKTOP_TOKEN=token), \
+                LOCALAPPDATA=str(root / "profile"), SPEAKING_WORKBENCH_BANK_DIR=str(root / "bank"),
+                SPEAKING_WORKBENCH_RECORDINGS_DIR=str(root / "audio"),
+                IELTS_DESKTOP_TOKEN=token), \
                 server.LocalServer(("127.0.0.1", 0), server.ExaminerHandler) as httpd, sync_playwright() as pw:
             Thread(target=httpd.serve_forever, daemon=True).start()
             browser = pw.chromium.launch(channel=os.environ.get("IELTS_BROWSER", "chrome"))
@@ -90,6 +94,13 @@ def run():
                 page.locator("#library-part2").click()
                 expect(page.locator("#libraryList")).to_contain_text(cue)
                 assert not page.locator("notebook").count() and local_bank.load_catalogue() == bank
+                receipt = page.evaluate("""async () => (await fetch("/api/practice-history", {method:"POST",
+                    headers:{"Content-Type":"application/json"},body:JSON.stringify({part:2,text:"Earlier cover heading"})})).json()""")
+                assert receipt["ok"]
+                page.reload()
+                page.locator("#library-part2").click()
+                page.locator("#practice-filter").select_option("done")
+                expect(page.locator("#libraryList")).to_contain_text("Describe the cover")
                 exported, source = transfer.portable_package(local_bank.bank_directory(), ROOT)
                 assert source == bank and set(exported["lines"]) == {point, cue, q}
                 destination = root / "another edition"
