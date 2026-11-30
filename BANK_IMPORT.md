@@ -10,4 +10,4 @@ Open the question library and expand **Import personal study materials**. Materi
 python tools/pack_local_bank.py --bank-dir "Question Banks" --catalog-dir "app" --output "my-season.speaking-bank.json"
 ```
 
-Raw imports and matched lines are saved in the edition's local Question Banks folder. The fingerprint index contains hashes. When no match is found, confirm that the material covers the supported season and use the question's full wording.
+The export reads both the current files and the active imports saved in the edition's local Question Banks folder. It includes matched lines from paste or TXT. The target edition must have the matching seasonal fingerprint index. When no match is found, confirm that the material covers the supported season and use the question's full wording.

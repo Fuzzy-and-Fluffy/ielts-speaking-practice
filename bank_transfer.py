@@ -32,9 +32,11 @@ def read_json(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
-def loose_files(directory, catalog_directory):
+def loose_files(directory, catalog_directory, overrides=()):
     result = {}
     for name in FILES:
+        if name in overrides or (name == OVERLAP and RECALL in overrides):
+            continue
         file = directory / name
         can_fallback = name in (*INDEXES, OVERLAYS[2], RECALL) or (
             name == OVERLAP and not (directory / RECALL).is_file())
@@ -200,22 +202,50 @@ def saved_state(directory):
         return read_state(connection)
 
 
-def compose(directory, catalogs, state, audit=None, base_path=None):
-    files = {} if state["complete"] else loose_files(directory, catalogs)
-    if base_path and base_path.name != BASE:
+def active_files(directory, catalogs, state, base_path=None):
+    files = {} if state["complete"] else loose_files(directory, catalogs, state["files"])
+    if base_path:
         files[BASE] = read_json(base_path)
     files.update(state["files"])
     if BASE not in files and not (state["files"] or state["lines"] or RECALL in files or OVERLAYS[2] in files):
         raise FileNotFoundError(directory / BASE)
-    extra = match_lines(state["lines"], read_json(FINGERPRINTS))[2] if state["lines"] else None
-    return assemble(files, audit, extra)
+    return files
 
 
-def update(directory, catalogs, request, *, paste=False):
+def line_overlay(lines):
+    text_list(lines)
+    if not lines:
+        return None
+    found, missing, overlay = match_lines(lines, read_json(FINGERPRINTS))
+    if missing or len(found) != len(lines):
+        raise ValueError("The complete bank needs its matching seasonal fingerprint index")
+    return overlay
+
+
+def compose(directory, catalogs, state, audit=None, base_path=None):
+    return assemble(active_files(directory, catalogs, state, base_path), audit, line_overlay(state["lines"]))
+
+
+def portable_package(directory, catalogs):
+    if not directory.is_dir():
+        raise ValueError("Choose an existing Question Banks folder")
+    state = saved_state(directory)
+    files = active_files(directory, catalogs, state)
+    if not set(INDEXES) <= files.keys():
+        raise ValueError("The corresponding seasonal catalogue or source index is missing")
+    bank = assemble(files, matched=line_overlay(state["lines"]))
+    if not bank["part1"] or not bank["cards"]:
+        raise ValueError("The selected bank is incomplete")
+    return {"format": FORMAT, "files": files, "lines": state["lines"]}, bank
+
+
+def update(directory, catalogs, request, *, paste=False, activate_studio=False):
     directory.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(directory / DATABASE, timeout=10)) as db, db:
         db.execute("BEGIN IMMEDIATE")
         state = read_state(db)
+        if activate_studio and (not state["complete"] or BASE in state["files"]):
+            return {}
         receipt = {}
         if paste:
             if not isinstance(request.get("text"), str) or not request["text"].strip():
@@ -232,12 +262,13 @@ def update(directory, catalogs, request, *, paste=False):
             if not isinstance(files, dict) or not files or not set(files) <= FILES:
                 raise ValueError("Select supported seasonal JSON files")
             if "format" in request:
-                if request["format"] != FORMAT or not {BASE, *INDEXES} <= files.keys():
+                if (request["format"] != FORMAT or not set(INDEXES) <= files.keys()
+                        or not any(name in files for name in (BASE, RECALL, OVERLAYS[2]))):
                     raise ValueError("Incomplete portable bank")
-                state = {"files": files, "complete": True, "lines": []}
+                state = {"files": files, "complete": True, "lines": request.get("lines", [])}
             else:
                 state["files"].update(files)
-        serialized = json.dumps(state, ensure_ascii=False, allow_nan=False)
+        serialized = json.dumps(state, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
         if len(serialized.encode("utf-8")) > MAX_BYTES:
             raise ValueError("Local bank exceeds the import limit")
         bank = compose(directory, catalogs, state)

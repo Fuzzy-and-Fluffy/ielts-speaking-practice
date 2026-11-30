@@ -1036,9 +1036,17 @@ byId("size").onchange = e => { saveSetting("size",e.target.value); render(); };
 const hasBank = typeof BANK !== "undefined" && BANK.source?.season === "2026-09" &&
   Array.isArray(BANK.part1) && Array.isArray(BANK.cards);
 const localOnlyBank = hasBank && BANK.source.mode === "local";
+let studioReady = false;
 function setupBankImport() {
   const install = byId("installBank"), message = byId("bankStatus");
   if (RecordingDisk.available()) {
+    if (studioReady) {
+      message.textContent = t("Speaking Studio is ready. Reload to use it.", "Speaking Studio 题库已就绪，刷新后可用。");
+      install.textContent = t("Reload question bank", "刷新题库");
+      install.disabled = false;
+      install.onclick = () => LocalBankImport.reloadBank(text => { message.textContent = text; });
+      return;
+    }
     message.textContent = t("Import Speaking Studio’s Sep–Dec 2026 practice questions from GitHub for personal study. They will be available offline on this computer.",
       "从 GitHub 导入 Speaking Studio 2026 年 9–12 月个人学习题库。导入后可在这台电脑上离线练习。");
     install.textContent = t("Import seasonal bank", "导入当季题库");
@@ -1051,7 +1059,9 @@ function setupBankImport() {
           headers:{"Content-Type":"application/json"}, body:"{}"});
         const receipt = await response.json();
         if (!response.ok || !receipt.ok) throw new Error(receipt.error);
-        location.reload();
+        studioReady = true;
+        setupBankImport();
+        install.onclick();
       } catch (error) {
         message.textContent = error.message === "invalid-local-supplement"
           ? t("The local recall supplement is unreadable. Restore recall-2026-09.json in the Question Banks folder, or move it aside and retry.",
