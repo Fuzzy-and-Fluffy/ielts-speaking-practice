@@ -126,6 +126,7 @@ def validate_materials(files):
                 text_list([row[heading], row.get("title", row[heading]), row.get("bridge", "this topic")])
                 text_list(row[children])
                 text_list(row.get("bullets", []))
+                text_list(row.get("practiceAliases", []))
     for name in OVERLAYS:
         if name in files:
             for row in files[name]["entries"]:
@@ -167,7 +168,7 @@ def assemble(files, audit=None, matched=None):
         overlays.append(matched)
     if shared in files:
         overlays.append({**files[shared], "supplemental": True})
-    merged = merge_catalogues(bank, overlays, audit, files[LINKS])
+    merged = merge_catalogues(bank, overlays, audit, files[LINKS], include_card_aliases=shared in files)
     # The interface expects arrays of strings for all selectable wording.
     for section, heading, children in (("part1", "topic", "questions"), ("cards", "prompt", "discussion")):
         for item in merged[section]:

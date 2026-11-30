@@ -95,7 +95,7 @@ def audit_entry(audit, part, topic, text, variants, evidence):
                   "variants":distinct(row["text"] for row in variants)})
 
 
-def merge_catalogues(bank, overlays, audit=None, source_links=()):
+def merge_catalogues(bank, overlays, audit=None, source_links=(), *, include_card_aliases=False):
     additions = overlay_rows(overlays)
     links_by_topic = defaultdict(dict)
     for link in source_links:
@@ -123,6 +123,10 @@ def merge_catalogues(bank, overlays, audit=None, source_links=()):
             if "original" not in first:
                 item["catalogOnly"] = True
             if part == 2:
+                if include_card_aliases:
+                    old_headings = distinct(row["text"] for row in group if row["text"] != first["text"])
+                    if old_headings:
+                        item["practiceAliases"] = old_headings
                 item.setdefault("title", first["text"])
                 item.setdefault("bridge", "this topic")
                 item["bullets"] = next((row.get("original", row).get("bullets") for row in group

@@ -2079,6 +2079,12 @@ const PracticeProgress = (() => {
   const seen = new Set(), unsaved = new Map(), writing = new Set();
   const prefix = "speaking.workbench.practice.v1.";
   const key = (part, text) => part + ":" + QuestionCatalog.textKey(text);
+  // A seasonal update can replace an earlier library heading with the full cue.
+  const earlierCues = new Map();
+  for (const card of (typeof BANK !== "undefined" && BANK.cards) || []) {
+    if (Array.isArray(card.practiceAliases))
+      earlierCues.set(key(2, card.prompt), card.practiceAliases.map(text => key(2, text)));
+  }
   const fileMode = location.protocol === "file:";
   let ready = false, unavailable = false, partial = false, reading = false;
 
@@ -2137,7 +2143,8 @@ const PracticeProgress = (() => {
     for (const [id, item] of unsaved) void write(id, item);
   }
   function status(part, text) {
-    if (seen.has(key(part,text))) return "done";
+    const id = key(part,text);
+    if (seen.has(id) || earlierCues.get(id)?.some(alias => seen.has(alias))) return "done";
     return ready && !unavailable ? "new" : "unknown";
   }
   function message() {
