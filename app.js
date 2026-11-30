@@ -714,7 +714,7 @@ function render() {
   byId("sourceShishi").textContent = t("ShiShi AP Center · classroom versions of reported topics", "石室 AP 中心 · 回忆话题及课堂版追问");
   byId("sourceGuangzhou").textContent = t("Guangzhou Global Education · October reports by test centre", "广州环球教育 · 10 月按考点整理的考生回忆");
   byId("creditsLink").textContent = t("Sources and credits", "来源与致谢");
-  byId("footerText").textContent = t("Local mock · v0.1.1","本机模拟面试 · v0.1.1");
+  byId("footerText").textContent = t("Local mock · v0.1.2","本机模拟面试 · v0.1.2");
   if (workspaceView === "library" && hasBank) renderLibrary();
   if (!paper || workspaceView !== "mock") return;
   if (!candidate) renderPreview();

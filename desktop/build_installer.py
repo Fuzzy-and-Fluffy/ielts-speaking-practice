@@ -16,7 +16,7 @@ from zipfile import ZipFile
 
 DESKTOP = Path(__file__).resolve().parent
 ROOT = DESKTOP.parent
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 PYTHON = "python-3.13.17-embed-amd64.zip"
 WIX = "wix314-binaries.zip"
 ASSETS = {
@@ -30,6 +30,7 @@ APP_FILES = ("IELTS Speaking.html", "serve_examiner.py", "speaking_assessment.py
              "talk_history.py", "recording_locations.py", "practice_history.py", "bank_transfer.py",
              "seasonal_merge.py", "seasonal-catalog-2026-09.json", "recall-2026-09.json",
              "recall-overlap-2026-09.json", "shared-practice-2026-09.json", "question-fingerprints-2026-09.json",
+             "shared-bank-2026-09.json",
              "exam-catalog-2026-09.json", "public-source-links.json", "BANK_IMPORT.md", "INSTALL.md", "LICENSE", "THIRD_PARTY_NOTICES.md")
 NOTICE_FILES = ("Python-3.13.17-Windows.txt", "Python-3.13.17-Library-Notices.rst",
                 "Python-Windows-Binary-Conditions.txt", "WiX-3.14.1-LICENSE.txt",
