@@ -1,5 +1,5 @@
 """Windows MSI handoff for the installed IELTS Speaking Practice application."""
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 import ctypes
 from ctypes import wintypes
 import hashlib
@@ -242,7 +242,7 @@ def last_attempt(cache):
     return {}
 
 
-def begin_handoff(proof, current, gate):
+def begin_handoff(proof, current, gate, *, window_pid):
     cache = cache_dir()
     if asset_path(proof.version, proof.sha256) != proof.path or version(proof.version) <= version(current):
         return False
@@ -257,20 +257,21 @@ def begin_handoff(proof, current, gate):
     helper = work / "apply_update.py"
     for name in ("apply_update.py", "update_feed.py", "app_version.py"):
         shutil.copyfile(install_root() / name, work / name)
-    sync_parent = kernel.OpenProcess(0x00100000, False, os.getpid())
-    if not sync_parent:
-        raise ctypes.WinError(ctypes.get_last_error())
-    try:
-        os.set_handle_inheritable(sync_parent, True)
+    with ExitStack() as resources:
+        wait_handles = []
+        for pid in (os.getpid(), window_pid):
+            handle = kernel.OpenProcess(0x00100000, True, pid)
+            if not handle:
+                raise ctypes.WinError(ctypes.get_last_error())
+            resources.callback(kernel.CloseHandle, handle)
+            wait_handles.append(handle)
         os.set_handle_inheritable(gate, True)
-        startup = subprocess.STARTUPINFO(lpAttributeList={"handle_list":[sync_parent, gate]})
+        resources.callback(os.set_handle_inheritable, gate, False)
+        startup = subprocess.STARTUPINFO(lpAttributeList={"handle_list":[*wait_handles, gate]})
         write_state(cache, proof.sha256, "pending")
-        subprocess.Popen([work / "runtime/python.exe", "-I", "-B", helper, str(sync_parent), str(gate),
+        subprocess.Popen([work / "runtime/python.exe", "-I", "-B", helper, *map(str, wait_handles), str(gate),
                           current, proof.version, proof.sha256, str(proof.size)], cwd=work,
                          startupinfo=startup, close_fds=True, creationflags=subprocess.CREATE_NO_WINDOW)
-    finally:
-        os.set_handle_inheritable(gate, False)
-        kernel.CloseHandle(sync_parent)
     return True
 
 
@@ -296,10 +297,10 @@ def clear_old_helpers(cache):
                     pass
 
 
-def run_helper(parent, gate, current, release, sha, size):
+def run_helper(parent, window, gate, current, release, sha, size):
     status = "failed"
     try:
-        if kernel.WaitForSingleObject(parent, 30000) == 0:
+        if kernel.WaitForSingleObject(parent, 30000) == 0 and kernel.WaitForSingleObject(window, 30000) == 0:
             # Re-establish the authority in this process before using any handoff arguments.
             import update_feed
             from app_version import VERSION, PREVIEW
@@ -311,18 +312,24 @@ def run_helper(parent, gate, current, release, sha, size):
         pass
     finally:
         kernel.CloseHandle(parent)
+        kernel.CloseHandle(window)
     try:
         write_state(cache_dir(), sha, status)
     except OSError:
         pass
+    # Installation and its receipt are complete. The relaunched window can check
+    # immediately even if this helper is descheduled just after process creation.
+    kernel.CloseHandle(gate)
     root = install_root()
-    try:
+    native = root / "IELTS-Speaking-Practice.exe"
+    if native.is_file():
+        subprocess.Popen([native], cwd=root)
+    else:
+        # A failed migration may leave the browser-based MSI installed.
         subprocess.Popen([root / "runtime/python.exe", "-B", "-X", "utf8", root / "open_workbench.py"],
                          cwd=root, creationflags=subprocess.CREATE_NEW_CONSOLE)
-    finally:
-        kernel.CloseHandle(gate)
 
 
 if __name__ == "__main__":
-    parent, gate, current, release, sha, size = sys.argv[1:]
-    run_helper(int(parent), int(gate), current, release, sha, int(size))
+    parent, window, gate, current, release, sha, size = sys.argv[1:]
+    run_helper(int(parent), int(window), int(gate), current, release, sha, int(size))

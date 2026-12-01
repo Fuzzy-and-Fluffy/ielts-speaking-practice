@@ -1,3 +1,4 @@
+// GPLv3 with the WebView2 permission in licenses/WebView2-Linking-Permission.md.
 (function () {
     if (window.top !== window || location.origin !== "__ORIGIN__") return;
     const launch = "__LAUNCH__", language = "__LANGUAGE__", size = "__SIZE__", voice = "__VOICE__";

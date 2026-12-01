@@ -15,6 +15,7 @@ import sqlite3
 import sys
 import tempfile
 from urllib.parse import unquote, urlsplit
+from urllib.request import urlopen
 import wave
 import webbrowser
 import local_bank
@@ -26,6 +27,7 @@ import realtime_voice
 import talk_history
 import recording_locations
 import practice_history
+import assessment_source
 
 
 ROOT = Path(__file__).resolve().parent
@@ -34,9 +36,10 @@ ROUTES = {"/", "/template.html", "/" + PAGE.name}
 # Match this checkout and the server code that actually started the process.
 # The page itself is read from disk on each request, including the reuse probe.
 INSTANCE = hashlib.sha256(os.fsencode(os.path.normcase(str(ROOT))) + Path(__file__).read_bytes()
-                          + Path(scoring.__file__).read_bytes() + Path(realtime_voice.__file__).read_bytes()
+                          + Path(scoring.__file__).read_bytes() + Path(assessment_source.__file__).read_bytes()
+                          + Path(realtime_voice.__file__).read_bytes()
                           + Path(talk_history.__file__).read_bytes() + Path(recording_locations.__file__).read_bytes()
-                          + Path(practice_history.__file__).read_bytes()
+                          + Path(practice_history.__file__).read_bytes() + Path(bank_transfer.__file__).read_bytes()
                           + Path(local_bank.__file__).read_bytes() + Path(seasonal_merge.__file__).read_bytes()).hexdigest()
 SESSION_ID = r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
 SESSION_ROUTE = re.compile(r"/api/recordings/(" + SESSION_ID + r")/(start|chunks/(?:0|[1-9][0-9]{0,6})|markers|wav|finish)")
@@ -262,6 +265,13 @@ def scoring_session(folder):
             "status": data["status"], "hasReview": (folder / "assessment-result.json").is_file()}
 
 
+def assessment_view(result, source):
+    projected = json.loads(result)
+    if source.status != "missing":
+        projected["sourceTranscript"] = source.status
+    return projected
+
+
 def saved_assessment(path):
     require(path.resolve() == path, "评分文件位置异常。请检查本场文件夹。", 409)
     require(path.is_file(), "本场暂无已保存的评分。", 404)
@@ -269,13 +279,19 @@ def saved_assessment(path):
         review = json.loads(path.read_bytes())
         if "providerReply" in review:
             require(isinstance(review["providerReply"], str), "本场评分回包损坏，请检查本场文件夹。", 422)
-            windows = scoring.read_answer_windows(json.loads((path.parent / "markers.json").read_bytes()))
-            result, _ = scoring.format_result(review["providerReply"], windows=windows)
+            try:
+                windows = scoring.read_answer_windows(json.loads((path.parent / "markers.json").read_bytes()))
+            except (OSError, ValueError, KeyError, AttributeError, TypeError, RecursionError, scoring.InputIssue):
+                # Broken orientation markers cannot invalidate an already paid score.
+                windows = []
+            source = assessment_source.load(path.with_name("recording.wav"), review.get("audioSha256"))
+            result, _ = scoring.format_result(review["providerReply"], windows=windows, candidate_turns=source.turns)
         else:
-            result, valid = scoring.format_result(json.dumps(review["result"]))
+            source = assessment_source.load(path.with_name("recording.wav"), None)
+            result, valid = scoring.format_result(json.dumps(review["result"]), saved_score_only=True)
             require(valid, "本场评分文件格式不完整。请检查本场文件夹。", 422)
         require(isinstance(review["model"], str), "本场评分文件格式不完整。请检查本场文件夹。", 422)
-        return {"ok": True, "result": json.loads(result), "model": review["model"]}
+        return {"ok": True, "result": assessment_view(result, source), "model": review["model"]}
     except (ValueError, TypeError, KeyError, scoring.InputIssue):
         raise SaveError(422, "无法读取本场评分文件。请检查本场文件夹。") from None
 
@@ -390,21 +406,53 @@ def process_scoring(route, data):
             if review_path.exists():
                 return saved_assessment(review_path)
             windows = scoring.read_answer_windows(json.loads((folder / "markers.json").read_bytes()))
-            payload = scoring.prepare([folder / name for name in SCORING_INPUTS], recorded_windows=True)
+            payload, audio = scoring.prepare([folder / name for name in SCORING_INPUTS],
+                                             recorded_windows=True, include_recording=True)
         except scoring.InputIssue as exc:
             raise SaveError(422, str(exc)) from None
+        audio_sha256 = assessment_source.fingerprint(audio)
+        source = assessment_source.load(folder / "recording.wav", audio_sha256, audio=audio)
+        del audio
         try:
             reply, model = scoring.send_once(payload, key)
         except scoring.InputIssue as exc:
             raise SaveError(502, str(exc)) from None
-        result, _ = scoring.format_result(reply, windows=windows)
-        review = {"result": json.loads(result), "model": model}
+        result, _ = scoring.format_result(reply, windows=windows, candidate_turns=source.turns)
+        review = {"result": assessment_view(result, source), "model": model}
         try:
-            save_json(review_path, {**review, "providerReply": reply})
+            save_json(review_path, {**review, "providerReply": reply, "audioSha256": audio_sha256})
         except OSError:
             # The caller already paid for the assessment. Keep it available for manual download.
             return {"ok": True, "saved": False, **review}
         return {"ok": True, **review}
+
+
+PREVIEW_ROUTES = {f"/voice-previews/{name}.flac": name for name in realtime_voice.VOICES}
+
+
+def voice_preview(name):
+    directory = recording_locations.profile() / "Voice previews"
+    path = directory / (name + ".flac")
+    try:
+        cached = path.read_bytes()
+        if cached.startswith(b"fLaC"):
+            return cached
+    except FileNotFoundError:
+        pass
+    with urlopen("https://cdn.openai.com/API/voice-previews/" + name + ".flac", timeout=10) as response:
+        limit = 8 * 1024 * 1024
+        data = response.read(limit + 1)
+    if not data.startswith(b"fLaC") or len(data) > limit:
+        raise ValueError("Invalid voice preview")
+    directory.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=directory, delete=False) as tmp:
+        pending = Path(tmp.name)
+    try:
+        pending.write_bytes(data)
+        pending.replace(path)
+    finally:
+        pending.unlink(missing_ok=True)
+    return data
 
 
 class ExaminerHandler(BaseHTTPRequestHandler):
@@ -536,15 +584,24 @@ class ExaminerHandler(BaseHTTPRequestHandler):
             return
         route = unquote(urlsplit(self.path).path)
         bank_request = route == "/studio-bank.js"
-        if not bank_request and route not in ROUTES:
+        voice = PREVIEW_ROUTES.get(route)
+        if voice and self.headers.get("Sec-Fetch-Site") == "cross-site":
+            self.send_error(403)
+            return
+        if not voice and not bank_request and route not in ROUTES:
             self.send_error(404)
             return
         try:
-            if bank_request:
+            if voice:
+                page, content_type = voice_preview(voice), "audio/flac"
+            elif bank_request:
                 page, content_type = local_bank.browser_script(), "text/javascript; charset=utf-8"
             else:
                 page, content_type = PAGE.read_bytes(), "text/html; charset=utf-8"
         except (OSError, ValueError, TypeError, KeyError):
+            if voice:
+                self.send_error(503, "Connect to the internet once to download this voice preview.")
+                return
             if bank_request:
                 self.send_error(404, "Local seasonal bank is unavailable. Open the app to import it.")
                 return

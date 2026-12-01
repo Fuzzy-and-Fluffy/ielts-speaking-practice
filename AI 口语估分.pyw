@@ -11,6 +11,7 @@ from tkinter.scrolledtext import ScrolledText
 
 # Direct launch and runpy callers both load the scorer from this installation.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import assessment_source
 from speaking_assessment import CRITERIA, KINDS, MODEL, InputIssue, format_result, prepare, send_once
 
 
@@ -105,15 +106,22 @@ class Panel:
 
     def work(self, paths, key):
         try:
-            reply, model = send_once(prepare(paths), key)
-            result, valid = format_result(reply)
+            payload, audio = prepare(paths, include_recording=True)
+            source = assessment_source.load(paths[0], assessment_source.fingerprint(audio), audio=audio)
+            del audio
+            reply, model = send_once(payload, key)
+            result, valid = format_result(reply, candidate_turns=source.turns)
             parsed = json.loads(result)
+            if source.status != "missing":
+                parsed["sourceTranscript"] = source.status
             if not valid or parsed["status"] == "incomplete":
                 parsed["providerReply"] = reply
-                result = json.dumps(parsed, ensure_ascii=False, indent=2)
                 status = "本次未取得分数。可保存 JSON 查看模型回包，无需再次发送录音。"
             else:
                 status = "结果已就绪。复制后粘贴到考官页面查看估分。"
+            if source.status == "rejected":
+                status += " 本机逐字稿无法与本场录音核对，请检查对应录音与来源。"
+            result = json.dumps(parsed, ensure_ascii=False, indent=2)
             self.messages.put((result, True, status + "　模型 " + str(model)))
         except InputIssue as error:
             self.messages.put(("", False, str(error)))

@@ -54,7 +54,7 @@ const Scorecard = (() => {
       t.report,
       "Return the finished JSON object in this reply. Use actual JSON null for missing values. Supply every criterion even when none can be rated. Do not promise a future result.",
       JSON.stringify({mode: "audio", coaching: [], criteria: Object.fromEntries(keys.map(key => [key, {score: null, evidence: [], uncertainty: "Explain limits here."}]))}, null, 2),
-      'Each evidence entry has the shape {"time": "02:15", "observation": "Part and specific example, explanation and feedback."}. Use the actual time or null.',
+      'Each evidence entry has the shape {"time": null, "quote": null, "observation": "Part and specific example, explanation and feedback."}. Use the actual mm:ss timestamp if genuinely known, otherwise use null.',
       [
         'Include a top-level coaching array with one entry for each substantive answer that could benefit from practice across Parts 1, 2 and 3.',
         'Use the actual part number and a short English question or topic.',
@@ -92,6 +92,7 @@ const Scorecard = (() => {
     const exportedCard = ["estimated", "partial", "incomplete"].includes(data.status) &&
       ["unverified", "answer-windows", "candidate-transcript"].includes(data.attribution);
     const normalized = {mode:data.mode, criteria:{}, attribution:"unverified"};
+    if (fromLocalReview && data.sourceTranscript === "rejected") normalized.sourceTranscript = "rejected";
     for (const key of keys) {
       const row = data.criteria[key];
       if (!row || !Array.isArray(row.evidence)) invalid();
@@ -152,6 +153,7 @@ const Scorecard = (() => {
     const clock = ms => Math.floor(ms / 60000) + ":" + String(Math.floor(ms / 1000) % 60).padStart(2, "0");
     if (data.status === "incomplete") panel.append(element("p", t.incomplete));
     panel.append(element("p", data.status === "imported" ? t.imported : data.attribution === "answer-windows" ? t.windows : data.attribution === "candidate-transcript" ? t.anchored : t.unverified));
+    if (data.sourceTranscript === "rejected") panel.append(element("p", language(lang) === "zh" ? "逐字稿与本场录音未能核对。请检查逐字稿对应的录音后重新打开成绩卡。" : "The transcript could not be matched to this recording. Check the source recording and reopen the scorecard."));
     if (data.answerWindows?.length) panel.append(element("p", t.times + " · " + data.answerWindows.map(w => clock(w.startMs) + "–" + clock(w.endMs)).join(", ")));
     const rows = keys.map(key => data.criteria[key]);
     if (data.status === "estimated" && data.mode === "audio" && rows.every(row => row.score !== null)) {

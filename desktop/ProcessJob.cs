@@ -1,3 +1,4 @@
+// GPLv3 with the WebView2 permission in licenses/WebView2-Linking-Permission.md.
 using System;
 using System.ComponentModel;
 using System.Diagnostics;
