@@ -2,6 +2,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
+import os
 from pathlib import Path
 import shutil
 import struct
@@ -19,14 +20,17 @@ ROOT = DESKTOP.parent
 sys.path.insert(0, str(ROOT))
 from app_version import VERSION
 PYTHON = "python-3.13.17-embed-amd64.zip"
+WEBVIEW = "webview2-1.0.4370.26.zip"
 WIX = "wix314-binaries.zip"
 ASSETS = {
     PYTHON: ("https://www.python.org/ftp/python/3.13.17/" + PYTHON,
              "9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38"),
+    WEBVIEW: ("https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.4370.26/microsoft.web.webview2.1.0.4370.26.nupkg",
+              "1c0dacac84b70109b3fd42f90c53a0ba942abc3a87590d7a4e0ccd86e4a06cf4"),
     WIX: ("https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/" + WIX,
           "6ac824e1642d6f7277d0ed7ea09411a508f6116ba6fae0aa5f2c7daa2ff43d31"),
 }
-APP_FILES = ("app_version.py", "IELTS Speaking.html", "serve_examiner.py", "speaking_assessment.py",
+APP_FILES = ("app_version.py", "IELTS Speaking.html", "serve_examiner.py", "speaking_assessment.py", "assessment_source.py",
              "key_settings.py", "local_bank.py", "import_studio.py", "bank_evidence.py", "realtime_voice.py",
              "talk_history.py", "recording_locations.py", "practice_history.py", "bank_transfer.py",
              "seasonal_merge.py", "seasonal-catalog-2026-09.json", "recall-2026-09.json",
@@ -35,6 +39,7 @@ APP_FILES = ("app_version.py", "IELTS Speaking.html", "serve_examiner.py", "spea
              "exam-catalog-2026-09.json", "public-source-links.json", "BANK_IMPORT.md", "INSTALL.md", "LICENSE", "THIRD_PARTY_NOTICES.md")
 NOTICE_FILES = ("Python-3.13.17-Windows.txt", "Python-3.13.17-Library-Notices.rst",
                 "Python-Windows-Binary-Conditions.txt", "WiX-3.14.1-LICENSE.txt",
+                "WebView2-SDK-LICENSE.txt", "WebView2-SDK-NOTICE.txt", "WebView2-Linking-Permission.md",
                 "Speaking-Studio-LICENSE.txt", "Speaking-Studio-CONTENT_NOTICE.md")
 NAMESPACE = uuid.UUID("07a1cc63-5a82-4866-8890-c42fbf791821")
 
@@ -107,7 +112,28 @@ def prepare_stage(stage, cache):
         archive.extractall(runtime)
     # The isolated interpreter can import only its own libraries and the installed application.
     (runtime / "python313._pth").write_text("python313.zip\n.\n..\n", encoding="ascii")
+    with ZipFile(cache / WEBVIEW) as sdk:
+        for name in ("LICENSE", "NOTICE"):
+            installed = stage / "licenses" / ("WebView2-SDK-" + name + ".txt")
+            # Git may normalize line endings in the checked-in notice.
+            if installed.read_text(encoding="utf-8-sig").splitlines() != sdk.read(name + ".txt").decode("utf-8-sig").splitlines():
+                raise ValueError("WebView2 SDK notice differs from the pinned package: " + name)
+            installed.write_bytes(sdk.read(name + ".txt"))
+        for name in ("Microsoft.Web.WebView2.Core.dll", "Microsoft.Web.WebView2.WinForms.dll"):
+            (stage / name).write_bytes(sdk.read("lib/net462/" + name))
+        (stage / "WebView2Loader.dll").write_bytes(sdk.read("runtimes/win-x64/native/WebView2Loader.dll"))
     make_icon(stage / "workbench.ico")
+    compiler = Path(os.environ["WINDIR"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
+    version_source = stage.parent / "Version.cs"
+    version_source.write_text(
+        'using System.Reflection;\n[assembly: AssemblyVersion("' + VERSION + '.0")]\n'
+        '[assembly: AssemblyFileVersion("' + VERSION + '.0")]\n', encoding="ascii")
+    subprocess.run([compiler, "/nologo", "/target:winexe", "/platform:x64", "/optimize+",
+                    "/out:" + str(stage / "IELTS-Speaking-Practice.exe"), "/win32icon:" + str(stage / "workbench.ico"),
+                    "/win32manifest:" + str(DESKTOP / "app.manifest"), "/r:System.Windows.Forms.dll", "/r:System.Drawing.dll",
+                    "/r:" + str(stage / "Microsoft.Web.WebView2.Core.dll"), "/r:" + str(stage / "Microsoft.Web.WebView2.WinForms.dll"),
+                    "/resource:" + str(DESKTOP / "appearance.js") + ",Appearance.js", version_source,
+                    DESKTOP / "Program.cs", DESKTOP / "ProcessJob.cs", DESKTOP / "DesktopPreferences.cs"], check=True)
 
 
 def author_msi(stage, wxs):
@@ -147,8 +173,7 @@ def author_msi(stage, wxs):
     node(product, "Property", Id="ARPPRODUCTICON", Value="Workbench.ico")
     for folder, identifier in ((desktop, "Desktop"), (menu, "StartMenu")):
         component = node(folder, "Component", Id=identifier+"Link", Guid=guid(identifier))
-        shortcut = node(component, "Shortcut", Id=identifier+"Shortcut", Name="IELTS Speaking Practice", Target="[EmbeddedPython]python.exe",
-                        Arguments='-B -X utf8 "[INSTALLDIR]open_workbench.py"',
+        shortcut = node(component, "Shortcut", Id=identifier+"Shortcut", Name="IELTS Speaking Practice", Target="[INSTALLDIR]IELTS-Speaking-Practice.exe",
                         WorkingDirectory="INSTALLDIR", Icon="Workbench.ico")
         node(shortcut, "ShortcutProperty", Key="System.AppUserModel.ID", Value="WonderingWorks.Speaking.Examiner")
         node(component, "RegistryValue", Root="HKCU", Key="Software\\Wondering Works\\Speaking Workbench\\Install", Name=identifier,

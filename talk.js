@@ -40,11 +40,11 @@ const Talk = (() => {
   }
 
   function renderPreview() {
-    previewButton.textContent = sample ? t("Stop preview", "停止试听") : t("Preview online", "在线试听");
+    previewButton.textContent = sample ? t("Stop preview", "停止试听") : t("Preview", "试听");
     previewButton.disabled = Boolean(session);
     byId("talk-voice-note").textContent = t("Sample sound · ", "样音听感 · ") + t(...TALK_VOICE_NOTES[voice.value]);
     if (!previewError.hidden) previewError.textContent = t(
-      "The voice sample could not play. Try Preview again.", "样音未能播放，请再点一次「试听」。");
+      "Connect to the internet for the first preview, then try again.", "首次试听需要联网，请连接网络后再试。");
   }
 
   function stopPreview() {
@@ -60,7 +60,7 @@ const Talk = (() => {
   previewButton.onclick = () => {
     if (sample) { stopPreview(); return; }
     if (session || panel.hidden) return;
-    const audio = new Audio("https://cdn.openai.com/API/voice-previews/" + encodeURIComponent(voice.value) + ".flac");
+    const audio = new Audio((location.protocol === "file:" ? "https://cdn.openai.com/API/voice-previews/" : "/voice-previews/") + encodeURIComponent(voice.value) + ".flac");
     sample = audio;
     previewError.hidden = true;
     renderPreview();

@@ -1,31 +1,27 @@
 # IELTS Speaking Practice for Windows
 
-从 [GitHub Releases](https://github.com/Fuzzy-and-Fluffy/ielts-speaking-practice/releases) 下载 Windows x64 的 `.msi` 文件，双击安装。安装包自带运行环境。安装后，从开始菜单打开 **IELTS Speaking Practice**，工作台会在默认浏览器中打开。
+从 [GitHub Releases](https://github.com/Fuzzy-and-Fluffy/ielts-speaking-practice/releases) 下载 Windows x64 的 MSI 安装包。从开始菜单或桌面打开 **IELTS Speaking Practice**，练习界面会在独立窗口中打开。安装包自带 Python，窗口使用电脑上的 Microsoft Edge WebView2 Runtime。缺少 WebView2 时，应用会提示打开微软官网下载。
 
-打开后即可用内置的完整当季题库离线选题、计时、录音和回听。逐题出处可在题库里查看。在线语音和 AI 估分使用你自己的 OpenAI API 账户。练习时保留启动窗口；录音保存完成后，关闭启动窗口即可退出。再次从开始菜单打开会返回正在运行的工作台。
+打开后即可离线选题、模考、录音和回听。录音保存在本机，可在设置中选择文件夹。在线语音和 AI 估分使用你自己的 OpenAI API 账户。保存练习后关闭应用窗口即可退出。
 
-## Install and open
+## Install and upgrade
 
-Download the Windows x64 MSI from [Releases](https://github.com/Fuzzy-and-Fluffy/ielts-speaking-practice/releases) and open it. Select **IELTS Speaking Practice** in Start. The installer includes Python and the app runs in your default browser. If your browser does not open automatically, copy the local address from the launch window.
+Download the Windows x64 MSI from [Releases](https://github.com/Fuzzy-and-Fluffy/ielts-speaking-practice/releases). Save any practice in progress, close the old launcher and run the installer. Choose **IELTS Speaking Practice** in Start or on the desktop. The native window uses the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). If it is missing, install the x64 Evergreen Runtime from Microsoft, then reopen the app.
 
-Open the library to start practising with the full seasonal bank offline. Each question links to its credited source where available. Keep the launch window open during practice. Finish saving recordings before closing it. Closing this window stops the service. Opening the shortcut again while the service is running opens the same practice site.
+Version 0.2.0 introduces the desktop window and updates the installer notice. Install this update manually so you can review the revised notice. Your previously saved recordings, question bank and practice history stay in their existing locations. Browser-only settings from older releases stay in that browser.
 
-Uninstall **IELTS Speaking Practice** from **Settings → Apps → Installed apps** after closing the launch window. Your question bank, recordings and preferences stay in your Windows user profile or the recording folder you selected.
+The installed app checks this project's public GitHub Releases in the background. An update with the same installation terms can be applied automatically when the app is next opened. If the terms change, run the official installer. The launcher verifies the release version and the SHA-256 digest supplied by GitHub. Preview releases accept published numeric preview and stable versions. The Windows preview installers are unsigned. You can practise while offline.
 
-## Automatic updates
-
-Version 0.1.2 needs one manual upgrade using the Windows installer. From 0.1.3, opening the installed app checks this project's public GitHub Releases in the background and stages a newer Windows x64 MSI. After you finish saving practice and close the launch window, opening the Start shortcut again can apply the staged update and reopen the app. An existing practice session stays on its current version. The update check uses public release metadata and sends no practice content.
-
-The launcher verifies the release version and the SHA-256 digest reported by GitHub. Windows preview installers are unsigned. The preview channel accepts published numeric preview and stable releases; draft releases are skipped. If the install terms change, use the normal installer to review them. You can continue practising offline or while an update is unavailable.
+To uninstall, close the app after saving your practice, then remove **IELTS Speaking Practice** in **Settings → Apps → Installed apps**. Your practice data stays in your Windows profile or the folder you selected.
 
 ## Build the MSI
 
-Use Python 3.11 or later on Windows. From the repository root run:
+On Windows x64, use Python 3.11 or later and the .NET Framework 4.x C# compiler. From the repository root run
 
 ```powershell
 python desktop/build_installer.py --cache ../cache --output ../dist
 ```
 
-The build downloads checksum-pinned CPython and WiX packages. The [third-party notices](THIRD_PARTY_NOTICES.md) identify the authors and the terms for the bundled files.
+The build downloads checksum-pinned CPython, WebView2 SDK and WiX packages. The MSI contains the app, Python, the WebView2 SDK loader and two managed libraries. Windows supplies the separate Evergreen Runtime. See the [third-party notices](THIRD_PARTY_NOTICES.md), [GPLv3 license](LICENSE) and [WebView2 linking permission](licenses/WebView2-Linking-Permission.md).
 
-The interactive installer displays the [Windows runtime conditions](licenses/Python-Windows-Binary-Conditions.txt) for Microsoft's distributable code in CPython. Administrators who have reviewed and accepted these terms may set `ACCEPTWINDOWSTERMS=1` for unattended installation. The application source is licensed under [GPLv3](LICENSE).
+The interactive installer displays the [Windows runtime conditions](licenses/Python-Windows-Binary-Conditions.txt) for Microsoft's distributable code in CPython. Administrators who have reviewed and accepted those conditions can set `ACCEPTWINDOWSTERMS=1` for unattended installation.

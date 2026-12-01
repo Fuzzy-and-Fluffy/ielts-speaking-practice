@@ -979,7 +979,7 @@ const Recorder = (() => {
       t.report,
       "Return the finished JSON object in this reply. Use actual JSON null for missing values. Supply every criterion even when none can be rated. Do not promise a future result.",
       JSON.stringify({mode: "audio", coaching: [], criteria: Object.fromEntries(keys.map(key => [key, {score: null, evidence: [], uncertainty: "Explain limits here."}]))}, null, 2),
-      'Each evidence entry has the shape {"time": "02:15", "observation": "Part and specific example, explanation and feedback."}. Use the actual time or null.',
+      'Each evidence entry has the shape {"time": null, "quote": null, "observation": "Part and specific example, explanation and feedback."}. Use the actual mm:ss timestamp if genuinely known, otherwise use null.',
       [
         'Include a top-level coaching array with one entry for each substantive answer that could benefit from practice across Parts 1, 2 and 3.',
         'Use the actual part number and a short English question or topic.',
@@ -1017,6 +1017,7 @@ const Recorder = (() => {
     const exportedCard = ["estimated", "partial", "incomplete"].includes(data.status) &&
       ["unverified", "answer-windows", "candidate-transcript"].includes(data.attribution);
     const normalized = {mode:data.mode, criteria:{}, attribution:"unverified"};
+    if (fromLocalReview && data.sourceTranscript === "rejected") normalized.sourceTranscript = "rejected";
     for (const key of keys) {
       const row = data.criteria[key];
       if (!row || !Array.isArray(row.evidence)) invalid();
@@ -1077,6 +1078,7 @@ const Recorder = (() => {
     const clock = ms => Math.floor(ms / 60000) + ":" + String(Math.floor(ms / 1000) % 60).padStart(2, "0");
     if (data.status === "incomplete") panel.append(element("p", t.incomplete));
     panel.append(element("p", data.status === "imported" ? t.imported : data.attribution === "answer-windows" ? t.windows : data.attribution === "candidate-transcript" ? t.anchored : t.unverified));
+    if (data.sourceTranscript === "rejected") panel.append(element("p", language(lang) === "zh" ? "逐字稿与本场录音未能核对。请检查逐字稿对应的录音后重新打开成绩卡。" : "The transcript could not be matched to this recording. Check the source recording and reopen the scorecard."));
     if (data.answerWindows?.length) panel.append(element("p", t.times + " · " + data.answerWindows.map(w => clock(w.startMs) + "–" + clock(w.endMs)).join(", ")));
     const rows = keys.map(key => data.criteria[key]);
     if (data.status === "estimated" && data.mode === "audio" && rows.every(row => row.score !== null)) {
@@ -3122,7 +3124,7 @@ function render() {
   byId("sourceShishi").textContent = t("ShiShi AP Center · classroom versions of reported topics", "石室 AP 中心 · 回忆话题及课堂版追问");
   byId("sourceGuangzhou").textContent = t("Guangzhou Global Education · October reports by test centre", "广州环球教育 · 10 月按考点整理的考生回忆");
   byId("creditsLink").textContent = t("Sources and credits", "来源与致谢");
-  byId("footerText").textContent = t("Local mock · v0.1.4","本机模拟面试 · v0.1.4");
+  byId("footerText").textContent = t("Local mock · v0.2.0","本机模拟面试 · v0.2.0");
   if (workspaceView === "library" && hasBank) renderLibrary();
   if (!paper || workspaceView !== "mock") return;
   if (!candidate) renderPreview();
@@ -4615,11 +4617,11 @@ const Talk = (() => {
   }
 
   function renderPreview() {
-    previewButton.textContent = sample ? t("Stop preview", "停止试听") : t("Preview online", "在线试听");
+    previewButton.textContent = sample ? t("Stop preview", "停止试听") : t("Preview", "试听");
     previewButton.disabled = Boolean(session);
     byId("talk-voice-note").textContent = t("Sample sound · ", "样音听感 · ") + t(...TALK_VOICE_NOTES[voice.value]);
     if (!previewError.hidden) previewError.textContent = t(
-      "The voice sample could not play. Try Preview again.", "样音未能播放，请再点一次「试听」。");
+      "Connect to the internet for the first preview, then try again.", "首次试听需要联网，请连接网络后再试。");
   }
 
   function stopPreview() {
@@ -4635,7 +4637,7 @@ const Talk = (() => {
   previewButton.onclick = () => {
     if (sample) { stopPreview(); return; }
     if (session || panel.hidden) return;
-    const audio = new Audio("https://cdn.openai.com/API/voice-previews/" + encodeURIComponent(voice.value) + ".flac");
+    const audio = new Audio((location.protocol === "file:" ? "https://cdn.openai.com/API/voice-previews/" : "/voice-previews/") + encodeURIComponent(voice.value) + ".flac");
     sample = audio;
     previewError.hidden = true;
     renderPreview();

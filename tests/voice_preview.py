@@ -21,7 +21,7 @@ def check(browser, url):
     def route_request(route):
         address = route.request.url
         path = urlsplit(address).path
-        if address.startswith("https://cdn.openai.com/API/voice-previews/"):
+        if address.startswith(url + "voice-previews/"):
             if path == fail_sample:
                 route.fulfill(status=404, body="Missing test sample")
                 return
@@ -47,7 +47,7 @@ def check(browser, url):
         window.previewPlayers = new Set();
         const play = HTMLMediaElement.prototype.play;
         HTMLMediaElement.prototype.play = function () {
-            if (this.src.includes("/API/voice-previews/")) window.previewPlayers.add(this);
+            if (this.src.includes("/voice-previews/")) window.previewPlayers.add(this);
             return play.call(this);
         };
         window.playingSample = () => [...previewPlayers].find(player => !player.paused);
@@ -101,8 +101,8 @@ def check(browser, url):
                 notes[locale].add(description)
             play(selected)
             source = page.evaluate("playingSample().currentSrc")
-            assert source == f"https://cdn.openai.com/API/voice-previews/{selected}.flac"
-        assert set(requested) == {f"/API/voice-previews/{v}.flac" for v in voices}
+            assert source == f"{url}voice-previews/{selected}.flac"
+        assert set(requested) == {f"/voice-previews/{v}.flac" for v in voices}
         preview.click()
         assert page.evaluate("!playingSample()")
         expect(preview).to_have_text(idle_label)
@@ -117,7 +117,7 @@ def check(browser, url):
         page.locator("#tab-talk").click()
 
         # A genuine failed media response must leave the next user click usable.
-        fail_sample = "/API/voice-previews/" + voices[0] + ".flac"
+        fail_sample = "/voice-previews/" + voices[0] + ".flac"
         voice.select_option(voices[0])
         with page.expect_response(lambda response: urlsplit(response.url).path == fail_sample
                                   and response.status == 404):

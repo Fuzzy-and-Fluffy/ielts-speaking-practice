@@ -1,3 +1,4 @@
+// GPLv3 with the WebView2 permission in licenses/WebView2-Linking-Permission.md.
 using System;
 using System.Diagnostics;
 using System.Drawing;
@@ -6,16 +7,15 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Text;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using System.Reflection;
 
-[assembly: AssemblyTitle("IELTS Speaking Workbench")]
-[assembly: AssemblyProduct("IELTS Speaking Workbench")]
+[assembly: AssemblyTitle("IELTS Speaking Practice")]
+[assembly: AssemblyProduct("IELTS Speaking Practice")]
 [assembly: AssemblyDescription("Local speaking examiner")]
-[assembly: AssemblyVersion("0.1.0.0")]
-[assembly: AssemblyFileVersion("0.1.0.0")]
 
 internal static class Program
 {
@@ -29,26 +29,38 @@ internal static class Program
     [STAThread]
     private static void Main()
     {
+        string localData = Environment.GetEnvironmentVariable("LOCALAPPDATA") ??
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        string profile = Path.GetFullPath(Path.Combine(localData, "IELTS Speaking Workbench")).ToUpperInvariant();
+        string instance;
+        using (var hash = SHA256.Create())
+            instance = @"Local\WonderingWorks.Speaking.Desktop." +
+                BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(profile))).Replace("-", "");
         bool owner;
-        using (var mutex = new Mutex(true, @"Local\WonderingWorks.Speaking.Desktop.0", out owner))
+        using (var activate = new EventWaitHandle(false, EventResetMode.AutoReset, instance + ".Activate"))
+        using (var mutex = new Mutex(true, instance, out owner))
         {
             if (!owner)
             {
-                using (var current = Process.GetCurrentProcess())
-                    foreach (var process in Process.GetProcessesByName(current.ProcessName))
-                        using (process)
-                            if (process.Id != current.Id && process.SessionId == current.SessionId && process.MainWindowHandle != IntPtr.Zero)
-                            {
-                                ShowWindowAsync(process.MainWindowHandle, 9);
-                                SetForegroundWindow(process.MainWindowHandle);
-                                break;
-                            }
+                activate.Set();
                 return;
             }
             SetCurrentProcessExplicitAppUserModelID("WonderingWorks.Speaking.Examiner");
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            using (var window = new ExaminerWindow()) Application.Run(window);
+            using (var window = new ExaminerWindow())
+            {
+                var handle = window.Handle;
+                var wake = ThreadPool.RegisterWaitForSingleObject(activate, (state, timedOut) => {
+                    if (!window.IsDisposed)
+                    {
+                        ShowWindowAsync(handle, 9);
+                        SetForegroundWindow(handle);
+                    }
+                }, null, Timeout.Infinite, false);
+                try { Application.Run(window); }
+                finally { wake.Unregister(null); }
+            }
         }
     }
 }
@@ -64,7 +76,7 @@ internal sealed class ExaminerWindow : Form
 
     internal ExaminerWindow()
     {
-        Text = "雅思口语工作台 · Wondering Works";
+        Text = "IELTS Speaking Practice · 雅思口语练习";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         ClientSize = new Size(1100, 780);
         MinimumSize = new Size(480, 480);
@@ -79,12 +91,28 @@ internal sealed class ExaminerWindow : Form
     {
         try
         {
+            // The copied update helper must outlive the window's service job.
+            var preflight = new ProcessStartInfo(Path.Combine(appDir, "runtime", "python.exe"),
+                "-B -X utf8 open_workbench.py --native-preflight " + Process.GetCurrentProcess().Id);
+            preflight.WorkingDirectory = appDir;
+            preflight.UseShellExecute = false;
+            preflight.CreateNoWindow = true;
+            using (var checker = Process.Start(preflight))
+            {
+                await Task.Run(() => checker.WaitForExit());
+                if (closing || IsDisposed) return;
+                if (checker.ExitCode == 20) { closing = true; Close(); return; }
+                if (checker.ExitCode == 21)
+                    MessageBox.Show(this, "新版安装条款已变更。请从官方发布页下载安装包，阅读并确认新版条款。\nThe update has new terms. Use the official installer to review them.", Text);
+                else if (checker.ExitCode != 0)
+                    throw new IOException("无法检查本机启动状态。请重新打开或修复安装。");
+            }
             CoreWebView2Environment.GetAvailableBrowserVersionString();
             var tokenBytes = new byte[32];
             using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(tokenBytes);
             string token = BitConverter.ToString(tokenBytes).Replace("-", "");
             var start = new ProcessStartInfo(Path.Combine(appDir, "runtime", "python.exe"),
-                "-B -u serve_examiner.py --port 0");
+                "-B -u -X utf8 open_workbench.py --native-service");
             start.WorkingDirectory = appDir;
             start.UseShellExecute = false;
             start.CreateNoWindow = true;

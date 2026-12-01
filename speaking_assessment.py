@@ -44,7 +44,52 @@ def read_answer_windows(index):
     return windows
 
 
-def prepare(paths, *, recorded_windows=False):
+def upgrade_saved_brief(brief):
+    """Replace the legacy first-party instructions in a request without editing the saved brief."""
+    title = "IELTS Speaking mock interview — assessment request / 雅思模拟口语评估"
+    separator = "\r\n\r\n" if brief.startswith(title + "\r\n") else "\n\n"
+    if not brief.startswith(title + separator):
+        return brief
+    head, boundary, paper = brief.partition(separator + "Interview paper / 本场试题" + separator)
+    if not boundary:
+        return brief
+    paragraphs = head.split(separator)
+    # Match the three changed paragraphs at their original positions in Scorecard.prompt.
+    replacements = (
+        (2,
+         "First establish the input available. Use mode audio only if you can actually hear the supplied recording. "
+         "A file name, attachment icon or automatic transcript alone is insufficient. If you cannot listen, request a "
+         "transcript. If no usable recording or transcript is available, ask for one and stop without scoring.",
+         "When you can hear the supplied recording, assess the audible portions directly and use mode audio. A file "
+         "name, attachment icon or automatic transcript alone is insufficient for judging audio. If only a usable "
+         "transcript is available, use mode transcript. If neither is usable, return the same JSON with all four "
+         "scores set to null, empty evidence arrays and the reason in each uncertainty. For that case, use mode "
+         "audio if a recording was supplied and mode transcript otherwise."),
+        (4,
+         "For each rated criterion give concrete examples from different parts where available; identify the relevant "
+         "part, quote the candidate accurately or describe a specific audible moment, explain why it supports the band, "
+         "and suggest one improvement. Include an mm:ss timestamp for each observation when genuinely available; "
+         "otherwise use null. Report limitations, missing sections and uncertainty for each criterion. Never invent "
+         "words, timestamps or audio evidence.",
+         "For each rated criterion give concrete examples from different parts where available. In quote, put at least "
+         "three consecutive words from the candidate exactly as spoken in the recording or written in the transcript. "
+         "Use null if such a quote is unavailable or the speaker is unclear. In observation, identify the relevant "
+         "part, describe the specific example, explain why it supports the band, and suggest one improvement. Report "
+         "limitations, missing sections and uncertainty for each criterion. Never invent words, timestamps or audio evidence."),
+        (10,
+         'Each evidence entry has the shape {"time": "02:15", "observation": "Part and specific example, explanation and '
+         'feedback."}. Use the actual time or null.',
+         'Each evidence entry has the shape {"time": null, "quote": null, "observation": "Part and specific example, '
+         'explanation and feedback."}. Use the actual mm:ss timestamp if genuinely known, otherwise use null.'),
+    )
+    for position, old, new in replacements:
+        if position >= len(paragraphs) or paragraphs[position] != old:
+            return brief
+        paragraphs[position] = new
+    return separator.join(paragraphs) + boundary + paper
+
+
+def prepare(paths, *, recorded_windows=False, include_recording=False):
     audio, markers, brief = [
         read_file(Path(path), label, ext, limit * 1048576)
         for path, (label, ext), limit in zip(paths, KINDS, (64, 1, 1), strict=True)
@@ -87,10 +132,10 @@ def prepare(paths, *, recorded_windows=False):
         'Only cover answers for which usable material exists; use [] for insufficient evidence. '
         'Examples are practice material, never evidence for a band.'
     )
-    return {
+    payload = {
         "model": MODEL, "store": False, "modalities": ["text"],
         "messages": [{"role": "user", "content": [
-            {"type": "text", "text": brief},
+            {"type": "text", "text": upgrade_saved_brief(brief)},
             {"type": "text", "text": "Question timeline in milliseconds (orientation only):\n" + json.dumps(index, ensure_ascii=False)},
             {"type": "text", "text": (
                 "The original recording includes all parts. Listed answer windows indicate committed microphone input after examiner playback; "
@@ -101,6 +146,7 @@ def prepare(paths, *, recorded_windows=False):
             {"type": "input_audio", "input_audio": {"format": "wav", "data": base64.b64encode(audio).decode("ascii")}},
         ]}],
     }
+    return (payload, audio) if include_recording else payload
 
 
 def send_once(payload, key):
@@ -146,6 +192,44 @@ def incomplete():
         key: {"score": None, "evidence": [], "uncertainty": ""} for key in CRITERIA}}
 
 
+def _unique_json_members(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("Duplicate JSON member")
+    return obj
+
+
+def _recover_null_time(raw, position, error):
+    # The regular decoder must have read a complete null value and failed at
+    # the extra quote. Tag that value during a second parse to check its path.
+    if error.msg != "Expecting ',' delimiter" or not re.match(r'"[ \t\r\n]*,', raw[error.pos:]):
+        return None, position + 1
+    token = re.search(r'"time"[ \t\r\n]*:[ \t\r\n]*(null)\Z', raw[position:error.pos])
+    marker_literal = "9" * 24
+    if token is None or marker_literal in raw:
+        return None, position + 1
+    marker = object()
+    decoder = json.JSONDecoder(object_pairs_hook=_unique_json_members,
+                               parse_int=lambda value: marker if value == marker_literal else int(value))
+    value_start = position + token.start(1)
+    probe = raw[:value_start] + marker_literal + raw[error.pos + 1:]
+    try:
+        obj, end = decoder.raw_decode(probe, position)
+    except (ValueError, RecursionError):
+        return None, position + 1
+    criteria = obj.get("criteria") if isinstance(obj, dict) else None
+    if isinstance(criteria, dict):
+        for key in CRITERIA:
+            row = criteria.get(key)
+            evidence = row.get("evidence") if isinstance(row, dict) else None
+            if isinstance(evidence, list):
+                for item in evidence:
+                    if isinstance(item, dict) and item.get("time") is marker:
+                        item["time"] = None
+                        return obj, end - (len(marker_literal) - len('null"'))
+    return None, position + 1
+
+
 def assessment_object(raw):
     decoder = json.JSONDecoder()
     found = []
@@ -153,6 +237,8 @@ def assessment_object(raw):
     while (position := raw.find("{", position)) != -1:
         try:
             obj, end = decoder.raw_decode(raw, position)
+        except json.JSONDecodeError as error:
+            obj, end = _recover_null_time(raw, position, error)
         except (ValueError, RecursionError):
             position += 1
             continue
@@ -161,35 +247,95 @@ def assessment_object(raw):
             found.append(obj)
     return found[0] if len(found) == 1 else None
 
+# Keep contractions, compounds and decimal numbers intact. Punctuation that
+# can carry spoken meaning (such as /, +, or %) is not silently discarded.
+QUOTE_TOKEN = re.compile(r"\w+(?:(?:['’‐‑-]|(?<=\d)[.,](?=\d))\w+)*|[^\s.,!?;:“”\"'‘’…]")
+QUOTE_TYPOGRAPHY = str.maketrans("’‐‑", "'--")
+LEGACY_QUOTE = re.compile(
+    r'''"([^"\n]+)"|“([^”\n]+)”|(?<![A-Za-z0-9])'([^\n]*?)'(?![A-Za-z0-9])|‘([^\n]*?)’(?![A-Za-z0-9])'''
+)
+
+LEGACY_ADVICE = re.compile(
+    r"建议|改进点|提升[:：]|应为|改为|换成|更自然的说法|可进一步|(?:可|应|可以|应该)(?:尝试|使用|用)"
+    r"|\b(?:suggest(?:ed|ion|ions)?|recommend(?:ed|ation|ations)?|(?:should|could|instead) (?:say|use)"
+    r"|(?:better|correct|alternative) (?:wording|phrase|version|expression))\b",
+    re.I,
+)
+
+LEGACY_PROMPT = re.compile(
+    r"(?:考官(?:问|说)(?:道|了)?|(?:题目|问题)是|考官的问题|\bexaminer (?:asks?|asked|says?|said)"
+    r"|\b(?:question|prompt)(?: (?:was|is))?)\s*[:：]?\s*$",
+    re.I,
+)
+
+
+def _legacy_quotes(observation):
+    # Advice and prompts can quote words the candidate also happened to say.
+    end = 0
+    for match in LEGACY_QUOTE.finditer(observation):
+        context = observation[end:match.start()]
+        if LEGACY_ADVICE.search(context):
+            break
+        if not LEGACY_PROMPT.search(context):
+            yield next(group for group in match.groups() if group is not None)
+        end = match.end()
+
+
+def _quote_spans(text, words):
+    if not isinstance(text, str):
+        return []
+    tokens = list(QUOTE_TOKEN.finditer(text))
+    values = [token[0].translate(QUOTE_TYPOGRAPHY).lower() for token in tokens]
+    size = len(words)
+    return [(tokens[i].start(), tokens[i + size - 1].end())
+            for i in range(len(tokens) - size + 1) if values[i:i + size] == words]
+
 
 def verified_excerpt(item, turns):
     # A quote is displayed only when matched against an independent candidate transcript.
     # Cite the start of that source turn, not a guessed word-level timestamp.
-    quote = item.get("quote")
-    quotes = [quote] if isinstance(quote, str) else re.findall(r'["“]([^"”\n]+)["”]', item.get("observation", ""))
+    if "quote" in item:
+        quote = item["quote"]
+        if not isinstance(quote, str):
+            return None
+        quotes = (quote,)
+    else:
+        quotes = _legacy_quotes(item.get("observation", ""))
+    hint = item.get("time")
+    timestamp = None
+    if hint not in (None, "null"):
+        if not isinstance(hint, str) or not re.fullmatch(r"[0-9]{1,3}:[0-5][0-9]", hint):
+            return None
+        minutes, seconds = map(int, hint.split(":"))
+        timestamp = (minutes * 60 + seconds) * 1000
     for quote in quotes:
-        words = quote.split()
-        if len(words) < 3:
+        words = [token.translate(QUOTE_TYPOGRAPHY).lower() for token in QUOTE_TOKEN.findall(quote)]
+        if sum(word[0].isalnum() for word in words) < 3:
             continue
-        phrase = r"(?<!\w)" + r"\s+".join(map(re.escape, words)) + r"(?!\w)"
-        matches = [(turn, match) for turn in turns if isinstance(turn.get("text"), str)
-                   for match in re.finditer(phrase, turn["text"], re.I)]
-        if len(matches) == 1:
-            turn, match = matches[0]
-            if any(other is not turn and re.search(phrase, other.get("sourceText", other.get("text", "")), re.I)
-                   for other in turns):
+        matches = []
+        for turn in turns:
+            text = turn.get("text")
+            source = turn.get("sourceText", text)
+            spans = _quote_spans(source, words)
+            verified = spans if text == source else _quote_spans(text, words)
+            # Full transcripts can reveal a second occurrence, including in a
+            # turn whose role or wording was too uncertain to authorise a quote.
+            if len(spans) > 1 or len(verified) > 1 or (matches and (spans or verified)):
+                break
+            if spans or verified:
+                matches.append((turn, source, spans, verified))
+        else:
+            if not matches:
                 continue
+            turn, source, spans, verified = matches[0]
             start, end = turn.get("startMs"), turn.get("endMs")
-            if turn.get("role") != "candidate" or type(start) is not int or type(end) is not int or not 0 <= start < end:
+            if not (spans and verified and turn.get("role") == "candidate"
+                    and type(start) is int and type(end) is int and 0 <= start < end):
                 continue
-            hint = item.get("time")
-            if hint not in (None, "null"):
-                if not isinstance(hint, str) or not re.fullmatch(r"\d{1,3}:[0-5]\d", hint):
-                    continue
-                minutes, seconds = map(int, hint.split(":"))
-                if not start <= (minutes * 60 + seconds) * 1000 < end:
-                    continue
-            return {"time": None, "turnStartMs": start, "turnEndMs": end, "observation": match.group()}
+            if timestamp is not None and not start <= timestamp < end:
+                continue
+            left, right = spans[0]
+            return {"time": None, "turnStartMs": start, "turnEndMs": end, "observation": source[left:right]}
     return None
 
 
@@ -215,7 +361,7 @@ def practice_coaching(value, candidate_turns):
     return exercises
 
 
-def format_result(raw, *, candidate_turns=(), windows=()):
+def format_result(raw, *, candidate_turns=(), windows=(), saved_score_only=False):
     result = incomplete()
     try:
         obj = assessment_object(raw)
@@ -230,23 +376,24 @@ def format_result(raw, *, candidate_turns=(), windows=()):
             if number is not None and (type(number) is not int or not 0 <= number <= 9):
                 raise ValueError()
             evidence = row["evidence"]
-            if not isinstance(evidence, list) or (number is not None and not evidence):
+            if not isinstance(evidence, list) or (number is not None and not evidence and not saved_score_only):
                 raise ValueError()
             if result["mode"] == "transcript" and key == "pronunciation" and (number is not None or evidence):
                 raise ValueError()
             verified = []
-            for item in evidence:
-                if not isinstance(item.get("observation"), str) or not item["observation"].strip():
-                    raise ValueError()
-                match = verified_excerpt(item, candidate_turns)
-                if match and match not in verified:
-                    verified.append(match)
+            if not saved_score_only:
+                for item in evidence:
+                    if not isinstance(item.get("observation"), str) or not item["observation"].strip():
+                        raise ValueError()
+                    match = verified_excerpt(item, candidate_turns)
+                    if match and match not in verified:
+                        verified.append(match)
             # Model-written free text may attribute the other speaker even without quotation
             # marks. Keep it in the original receipt; publish only source-matched excerpts.
             result["criteria"][key] = {"score": number, "evidence": verified, "uncertainty": ""}
         rated = sum(row["score"] is not None for row in result["criteria"].values())
         result["status"] = "estimated" if rated == 4 else "partial" if rated else "incomplete"
-        if windows:
+        if windows and not saved_score_only:
             result["attribution"] = "answer-windows"
             result["answerWindows"] = [{"startMs": w["startMs"], "endMs": w["endMs"]} for w in windows]
         if any(row["evidence"] for row in result["criteria"].values()):

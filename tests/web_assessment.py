@@ -147,7 +147,9 @@ def run():
         assert all(row["score"] == 6 and row["evidence"] == [] for row in safe["criteria"].values())
         assert send.call_count == 1
         archive = storage / session / "assessment-result.json"
-        assert json.loads(archive.read_bytes()) == {"result":safe, "providerReply":json.dumps(reply), "model":"fixture"}
+        assert json.loads(archive.read_bytes()) == {
+            "result":safe, "providerReply":json.dumps(reply), "model":"fixture",
+            "audioSha256":app.assessment_source.fingerprint((archive.parent / "recording.wav").read_bytes())}
         # Previously saved raw reviews receive the same safe projection on reopen.
         archive.write_text(json.dumps({"result":reply, "model":"fixture"}), encoding="utf8")
         page.reload()
