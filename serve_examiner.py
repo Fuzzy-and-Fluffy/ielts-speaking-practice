@@ -45,7 +45,7 @@ SESSION_ID = r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{1
 SESSION_ROUTE = re.compile(r"/api/recordings/(" + SESSION_ID + r")/(start|chunks/(?:0|[1-9][0-9]{0,6})|markers|wav|finish)")
 KEY_PATHS = {"/api/scoring/key-status", "/api/scoring/key-save", "/api/scoring/key-delete", "/api/scoring/key-test"}
 FOLDER_PATHS = {"/api/scoring/folder-status", "/api/scoring/folder-save"}
-SCORING_PATHS = {"/api/scoring/sessions", "/api/scoring/assess", "/api/scoring/review"} | KEY_PATHS
+SCORING_PATHS = {"/api/scoring/sessions", "/api/scoring/assess", "/api/scoring/complete-review", "/api/scoring/review", "/api/scoring/recording"} | KEY_PATHS
 SCORING_INPUTS = ("recording.wav", "markers.json", "assessment.txt")
 EXTENSIONS = {"audio/webm": "webm", "audio/mp4": "m4a", "audio/ogg": "ogg"}
 
@@ -285,13 +285,22 @@ def saved_assessment(path):
                 # Broken orientation markers cannot invalidate an already paid score.
                 windows = []
             source = assessment_source.load(path.with_name("recording.wav"), review.get("audioSha256"))
-            result, _ = scoring.format_result(review["providerReply"], windows=windows, candidate_turns=source.turns)
+            result, _ = scoring.format_result(review["providerReply"], windows=windows, candidate_turns=source.turns,
+                                              timeline=scoring.saved_interview_timeline(review.get("interviewTimeline")))
         else:
             source = assessment_source.load(path.with_name("recording.wav"), None)
             result, valid = scoring.format_result(json.dumps(review["result"]), saved_score_only=True)
             require(valid, "本场评分文件格式不完整。请检查本场文件夹。", 422)
         require(isinstance(review["model"], str), "本场评分文件格式不完整。请检查本场文件夹。", 422)
-        return {"ok": True, "result": assessment_view(result, source), "model": review["model"]}
+        projected = assessment_view(result, source)
+        if "interviewSupplement" in review:
+            supplement = review["interviewSupplement"]
+            timeline = scoring.saved_interview_timeline(supplement["interviewTimeline"])
+            require(timeline is not None and isinstance(supplement["providerReply"], str),
+                    "本场逐字稿文件损坏。请检查本场文件夹。", 422)
+            obj = scoring.assessment_object(supplement["providerReply"], "interviewReview") or {}
+            projected["interviewReview"] = scoring.interview_review(obj.get("interviewReview"), timeline)
+        return {"ok": True, "result": projected, "model": review["model"]}
     except (ValueError, TypeError, KeyError, scoring.InputIssue):
         raise SaveError(422, "无法读取本场评分文件。请检查本场文件夹。") from None
 
@@ -394,6 +403,17 @@ def process_scoring(route, data):
     folder = recording_locations.session_folder(session_id)
     require(scoring_session(folder), "录音缺少送评文件。请确认本场录音已保存，再刷新列表。", 409)
     review_path = folder / "assessment-result.json"
+    if route == "/api/scoring/recording":
+        require(review_path.is_file() and review_path.resolve() == review_path, "本场还没有可回听的评分记录。", 404)
+        receipt = json.loads(review_path.read_bytes())
+        expected = receipt.get("audioSha256") or receipt.get("interviewSupplement", {}).get("audioSha256")
+        require(assessment_source.is_fingerprint(expected), "这份评分没有保存录音校验信息，请从本机录音文件夹回听。", 409)
+        try:
+            wav = scoring.read_file(folder / "recording.wav", "录音", ".wav", 64 * 1024 * 1024)
+        except scoring.InputIssue as exc:
+            raise SaveError(422, str(exc)) from None
+        require(assessment_source.fingerprint(wav) == expected, "这段录音与送评时不同，请检查本场录音文件。", 409)
+        return wav
     if route == "/api/scoring/review":
         return saved_assessment(review_path)
     require(data.get("consent") is True, "请确认双方同意将本场录音送交 OpenAI 并使用 API 额度。")
@@ -409,25 +429,47 @@ def process_scoring(route, data):
             if exc.sqlite_errorcode in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
                 raise SaveError(409, "本场录音已有请求正在处理。请等待本次结果。") from None
             raise
+        supplement = route == "/api/scoring/complete-review"
+        original = None
         try:
             if review_path.exists():
-                return saved_assessment(review_path)
-            windows = scoring.read_answer_windows(json.loads((folder / "markers.json").read_bytes()))
-            payload, audio = scoring.prepare([folder / name for name in SCORING_INPUTS],
-                                             recorded_windows=True, include_recording=True)
+                saved = saved_assessment(review_path)
+                if not supplement or "interviewReview" in saved["result"]:
+                    return saved
+                original = json.loads(review_path.read_bytes())
+                require("interviewTimeline" not in original and "interviewSupplement" not in original
+                        and "interviewReview" not in (original.get("result") or {}),
+                        "这场录音已有转写请求记录，请检查原成绩文件。", 409)
+            elif supplement:
+                raise SaveError(404, "请先选择已有成绩、缺少逐字稿的录音。")
+            payload, audio, windows, timeline = scoring.prepare(
+                [folder / name for name in SCORING_INPUTS], recorded_windows=True,
+                include_context=True, transcript_only=supplement)
         except scoring.InputIssue as exc:
             raise SaveError(422, str(exc)) from None
         audio_sha256 = assessment_source.fingerprint(audio)
-        source = assessment_source.load(folder / "recording.wav", audio_sha256, audio=audio)
+        if supplement:
+            require("audioSha256" not in original or original["audioSha256"] == audio_sha256,
+                    "这段录音与送评时不同，请检查本场录音文件。", 409)
+        else:
+            source = assessment_source.load(folder / "recording.wav", audio_sha256, audio=audio)
         del audio
         try:
             reply, model = scoring.send_once(payload, key)
         except scoring.InputIssue as exc:
             raise SaveError(502, str(exc)) from None
-        result, _ = scoring.format_result(reply, windows=windows, candidate_turns=source.turns)
-        review = {"result": assessment_view(result, source), "model": model}
+        if supplement:
+            obj = scoring.assessment_object(reply, "interviewReview") or {}
+            rows = scoring.interview_review(obj.get("interviewReview"), timeline)
+            review = {"result": {**saved["result"], "interviewReview": rows}, "model": saved["model"]}
+            receipt = {**original, "interviewSupplement": {
+                "providerReply": reply, "model": model, "audioSha256": audio_sha256, "interviewTimeline": timeline}}
+        else:
+            result, _ = scoring.format_result(reply, windows=windows, candidate_turns=source.turns, timeline=timeline)
+            review = {"result": assessment_view(result, source), "model": model}
+            receipt = {**review, "providerReply": reply, "audioSha256": audio_sha256, "interviewTimeline": timeline}
         try:
-            save_json(review_path, {**review, "providerReply": reply, "audioSha256": audio_sha256})
+            save_json(review_path, receipt)
         except OSError:
             # The caller already paid for the assessment. Keep it available for manual download.
             return {"ok": True, "saved": False, **review}
@@ -542,6 +584,17 @@ class ExaminerHandler(BaseHTTPRequestHandler):
                 result = practice_history.handle(data, SESSION_ID)
             elif is_scoring:
                 result = process_scoring(self.path, json_object(raw))
+                if self.path == "/api/scoring/recording":
+                    self.send_response(200)
+                    self.send_header("Content-Type", "audio/wav")
+                    self.send_header("Cache-Control", "no-store")
+                    self.send_header("Content-Length", str(len(result)))
+                    self.end_headers()
+                    try:
+                        self.wfile.write(result)
+                    except ConnectionError:
+                        pass
+                    return
             elif voice_session:
                 data = json_object(raw)
                 mode = data.get("mode", "conversation")

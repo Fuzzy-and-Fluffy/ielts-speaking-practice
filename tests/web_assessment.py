@@ -149,6 +149,7 @@ def run():
         archive = storage / session / "assessment-result.json"
         assert json.loads(archive.read_bytes()) == {
             "result":safe, "providerReply":json.dumps(reply), "model":"fixture",
+            "interviewTimeline":[{"part":1, "question":"Part 1 test", "startMs":0, "endMs":1000}],
             "audioSha256":app.assessment_source.fingerprint((archive.parent / "recording.wav").read_bytes())}
         # Previously saved raw reviews receive the same safe projection on reopen.
         archive.write_text(json.dumps({"result":reply, "model":"fixture"}), encoding="utf8")
@@ -176,6 +177,22 @@ def run():
         page.locator("#ai-session").select_option(missing)
         expect(page.locator("#ai-status")).to_contain_text("本次未能评分")
         expect(page.locator("#ai-submit")).to_be_disabled()
+        assert send.call_count == 2
+        replay = "/api/scoring/recording"
+        recording_path = storage / missing / "recording.wav"
+        wav = recording_path.read_bytes()
+        rejection("recording", {"sessionId":session}, "https://unrelated.invalid")
+        client = http.client.HTTPConnection("127.0.0.1", server.server_port)
+        try:
+            client.request("POST", replay, json.dumps({"sessionId":missing}),
+                           {"Origin":url, "Content-Type":"application/json"})
+            response = client.getresponse()
+            assert response.status == 200 and response.getheader("Content-Type") == "audio/wav"
+            assert response.getheader("Cache-Control") == "no-store" and response.read() == wav
+        finally:
+            client.close()
+        recording_path.write_bytes(wav[:-1] + bytes([wav[-1] ^ 1]))
+        rejection("recording", {"sessionId":missing}, url)
         assert send.call_count == 2
         assert secret not in page.evaluate("JSON.stringify([localStorage, sessionStorage])")
         assert all(secret.encode() not in p.read_bytes() for p in storage.rglob("*") if p.is_file())

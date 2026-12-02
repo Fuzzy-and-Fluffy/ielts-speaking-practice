@@ -130,6 +130,12 @@
 <label class="ai-agreement"><input type="checkbox" id="ai-consent"><span id="ai-consent-label"></span></label>
 <button class="primary" id="ai-submit" type="button" disabled></button>
 </div>
+<details id="ai-complete" hidden>
+<summary id="ai-complete-label"></summary>
+<label for="ai-complete-key" id="ai-complete-key-label"></label>
+<input type="password" id="ai-complete-key" autocomplete="off" autocapitalize="none" spellcheck="false">
+<button id="ai-complete-submit" type="button"></button>
+</details>
 <p id="ai-status" role="status"></p><div id="ai-result"></div><button id="ai-save" type="button" hidden></button>
 </div></section></div>
 <footer><a href="https://github.com/Fuzzy-and-Fluffy/ielts-speaking-practice/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer" id="creditsLink"></a><span id="footerText"></span></footer>

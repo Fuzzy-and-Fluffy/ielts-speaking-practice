@@ -120,6 +120,9 @@ const Scorecard = (() => {
           ...(fromLocalReview && typeof row.excerpt === "string" && row.excerpt ? {excerpt:row.excerpt.slice(0, 2400)} : {})
         }));
     }
+    if (fromLocalReview && Array.isArray(data.interviewReview)) {
+      normalized.interviewReview = data.interviewReview;
+    }
     const rated = keys.filter(key => normalized.criteria[key].score !== null).length;
     normalized.status = !rated ? "incomplete" : !fromLocalReview ? "imported" : rated === 4 ? "estimated" : "partial";
     return normalized;
@@ -146,7 +149,7 @@ const Scorecard = (() => {
     return b;
   }
   let draft = "", assessment = null;
-  function resultPanel(data, lang) {
+  function resultPanel(data, lang, onReplay) {
     const t = copy[language(lang)];
     const panel = element("section");
     panel.append(element("h3", t.result), element("p", t.modes[data.mode]));
@@ -161,6 +164,60 @@ const Scorecard = (() => {
     } else if (data.status !== "imported") {
       panel.append(element("p", t.partial));
     }
+    if (data.interviewReview?.length) {
+      const zh = language(lang) === "zh";
+      const section = element("section");
+      section.className = "interview-review";
+      section.append(element("h3", zh ? "逐字稿与逐题对照" : "Transcript and answer comparisons"));
+      section.append(element("p", zh ? "AI 自动转写，可回听录音核对原话和说话人。" : "AI transcript. Check the recording for the original words and speakers."));
+      const label = element("label");
+      const toggle = element("input");
+      toggle.type = "checkbox";
+      toggle.checked = true;
+      label.append(toggle, zh ? " 显示改写与建议" : " Show revisions and advice");
+      section.append(label);
+      toggle.addEventListener("change", () => {
+        section.classList.toggle("transcript-only", !toggle.checked);
+      });
+      const roles = zh
+        ? {candidate:"考生", examiner:"考官", unknown:"说话人不确定"}
+        : {candidate:"Candidate", examiner:"Examiner", unknown:"Uncertain speaker"};
+      const notes = zh
+        ? {missing:"这段录音没有可用的转写结果。", unanswered:"未听到考生回答。", unclear:"这段录音有听不清的内容。"}
+        : {missing:"No transcript is available for this segment.", unanswered:"No candidate answer was heard.", unclear:"Some speech in this segment was unclear."};
+      for (const row of data.interviewReview) {
+        const article = element("article");
+        const heading = row.part ? (zh ? "第 " + row.part + " 部分" : "Part " + row.part) : "";
+        article.append(element("h4", [heading, row.question].filter(Boolean).join(" · ")));
+        const comparison = element("div");
+        comparison.className = "answer-comparison";
+        const original = element("div");
+        for (const turn of row.turns) {
+          original.append(element("strong", roles[turn.role]), element("p", turn.text));
+        }
+        if (notes[row.status]) original.append(element("p", notes[row.status]));
+        comparison.append(original);
+        if (row.improved || row.advice) {
+          const feedback = element("div");
+          feedback.className = "answer-revision";
+          if (row.improved) feedback.append(element("strong", zh ? "保留原意的改写" : "Revised answer"), element("p", row.improved));
+          if (row.advice) feedback.append(element("strong", zh ? "改进建议" : "Speaking advice"), element("p", row.advice));
+          comparison.append(feedback);
+        }
+        article.append(comparison);
+        if (onReplay && Number.isFinite(row.startMs) && row.endMs > row.startMs) {
+          const text = (zh ? "回听" : "Replay") + " " + clock(row.startMs) + "–" + clock(row.endMs);
+          const replay = button(text, () => onReplay(row, replay, text, message));
+          const message = element("span");
+          message.setAttribute("role", "status");
+          article.append(replay, message);
+        }
+        section.append(article);
+      }
+      panel.append(section);
+    } else if (onReplay) {
+      panel.append(element("p", language(lang) === "zh" ? "本场成绩卡没有保存逐字稿。" : "No transcript was saved with this scorecard."));
+    }
     rows.forEach((row, index) => {
       panel.append(element("h4", t.names[index] + " · " + (row.score ?? t.none)));
       if (row.evidence.length) {
@@ -170,7 +227,7 @@ const Scorecard = (() => {
       }
       if (row.score !== null) panel.append(element("p", t.practice + " · " + t.drills[index]));
     });
-    if (data.status !== "incomplete" && data.coaching?.length) {
+    if (!data.interviewReview?.some(row => row.improved) && data.status !== "incomplete" && data.coaching?.length) {
       const zh = language(lang) === "zh";
       panel.append(element("h3", zh ? "逐题复盘" : "Answer-by-answer practice"));
       for (const item of data.coaching) {

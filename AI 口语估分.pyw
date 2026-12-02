@@ -106,11 +106,11 @@ class Panel:
 
     def work(self, paths, key):
         try:
-            payload, audio = prepare(paths, include_recording=True)
+            payload, audio, _, timeline = prepare(paths, include_context=True)
             source = assessment_source.load(paths[0], assessment_source.fingerprint(audio), audio=audio)
             del audio
             reply, model = send_once(payload, key)
-            result, valid = format_result(reply, candidate_turns=source.turns)
+            result, valid = format_result(reply, candidate_turns=source.turns, timeline=timeline)
             parsed = json.loads(result)
             if source.status != "missing":
                 parsed["sourceTranscript"] = source.status
