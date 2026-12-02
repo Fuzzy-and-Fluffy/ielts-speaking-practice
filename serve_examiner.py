@@ -43,7 +43,7 @@ INSTANCE = hashlib.sha256(os.fsencode(os.path.normcase(str(ROOT))) + Path(__file
                           + Path(local_bank.__file__).read_bytes() + Path(seasonal_merge.__file__).read_bytes()).hexdigest()
 SESSION_ID = r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
 SESSION_ROUTE = re.compile(r"/api/recordings/(" + SESSION_ID + r")/(start|chunks/(?:0|[1-9][0-9]{0,6})|markers|wav|finish)")
-KEY_PATHS = {"/api/scoring/key-status", "/api/scoring/key-save", "/api/scoring/key-delete"}
+KEY_PATHS = {"/api/scoring/key-status", "/api/scoring/key-save", "/api/scoring/key-delete", "/api/scoring/key-test"}
 FOLDER_PATHS = {"/api/scoring/folder-status", "/api/scoring/folder-save"}
 SCORING_PATHS = {"/api/scoring/sessions", "/api/scoring/assess", "/api/scoring/review"} | KEY_PATHS
 SCORING_INPUTS = ("recording.wav", "markers.json", "assessment.txt")
@@ -352,6 +352,13 @@ def key_setting(route, data):
     if route == "/api/scoring/key-status" and not key_supported():
         return {"ok": True, "supported": False, "saved": False}
     require(key_supported(), "请在 Windows 桌面应用的设置中管理密钥。", 403)
+    if route == "/api/scoring/key-test":
+        require(data == {}, "Key verification takes no arguments.")
+        try:
+            key = request_api_key({})
+        except SaveError:
+            raise SaveError(400, "key-test-missing") from None
+        return realtime_voice.verify_key(key)
     location = key_settings.path()
     if route == "/api/scoring/key-save":
         value = data.get("apiKey")

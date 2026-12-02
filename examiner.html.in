@@ -19,9 +19,14 @@
 <p id="key-settings-state" role="status"></p>
 <a id="settings-key-help" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer"></a>
 <div class="key-actions"><button type="submit" class="primary" id="key-settings-save"></button>
+<button type="button" id="key-settings-test" disabled hidden></button>
 <button type="button" id="key-settings-remove"></button></div></div>
 <div class="key-actions"><button type="button" id="key-settings-close"></button></div>
 </form></dialog>
+<dialog id="key-test-confirmation" aria-labelledby="key-test-message">
+<form method="dialog"><p id="key-test-message"></p>
+<div class="key-actions"><button id="key-test-close" class="primary" autofocus></button></div></form>
+</dialog>
 <main>
 <div class="workspaceTabs" role="tablist" id="workspaceTabs">
 <button id="tab-library" type="button" role="tab" aria-controls="questionLibrary"></button>

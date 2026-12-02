@@ -2,7 +2,7 @@
 
 Practise all three parts of IELTS Speaking on a Windows PC. Choose a question, sit a timed mock, record your answers and listen back. The question library shows which prompts you have reached in a mock. The interface supports English and Chinese.
 
-**Windows x64** · [Download the installer](https://github.com/Fuzzy-and-Fluffy/ielts-speaking-practice/releases/download/v0.2.0/IELTS-Speaking-Practice-0.2.0-Windows-x64.msi) · [Installation guide](INSTALL.md)
+**Windows x64** · [Download the installer](https://github.com/Fuzzy-and-Fluffy/ielts-speaking-practice/releases/download/v0.2.1/IELTS-Speaking-Practice-0.2.1-Windows-x64.msi) · [Installation guide](INSTALL.md)
 
 下载安装后，从开始菜单打开 **IELTS Speaking Practice**。程序在独立桌面窗口打开，安装包自带 Python。安装后即可离线使用完整当季题库，包括 53 个短答话题和 81 张长答卡。进入题库可筛选模考中已练和未练的题。
 

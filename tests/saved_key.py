@@ -3,12 +3,14 @@ from contextlib import ExitStack
 import http.client
 import json
 import os
+import re
 from pathlib import Path
 import secrets
 import subprocess
 import sys
 import tempfile
 import threading
+import time
 from unittest.mock import patch
 import uuid
 
@@ -34,7 +36,7 @@ def run():
         stack.callback(server.shutdown)
         url = f"http://127.0.0.1:{server.server_port}"
         def post(route, data, header_token=token):
-            connection = http.client.HTTPConnection("127.0.0.1", server.server_port)
+            connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=10)
             try:
                 connection.request("POST", "/api/scoring/" + route, json.dumps(data), {
                     "Origin": url, "Content-Type": "application/json", "X-IELTS-Desktop": header_token})
@@ -42,6 +44,19 @@ def run():
                 return response.status, json.loads(response.read())
             finally:
                 connection.close()
+        # Intercept the provider transport, preserving the actual local route, DPAPI and model validation.
+        provider = stack.enter_context(patch.object(http.client, "HTTPSConnection"))
+        connection = provider.return_value
+        provider_reply = connection.getresponse.return_value
+        model = app.realtime_voice.MODEL
+        provider_reply.status = 200
+        def receipt(model_id):
+            return json.dumps({"session": {"type":"realtime", "object":"realtime.session",
+                                          "id":"sess_fixture", "model":model_id},
+                               "value":"ek_fixture", "expires_at":int(time.time()) + 10}).encode()
+        provider_reply.read.side_effect = lambda limit: receipt(model)
+        assert post("key-test", {}, "")[0] == 403
+        provider.assert_not_called()
         assert post("key-status", {}, "")[0] == 403
         assert post("key-status", {}) == (200, {"ok":True, "supported":True, "saved":False})
         pw = stack.enter_context(sync_playwright())
@@ -52,12 +67,42 @@ def run():
         page.goto(url + "#ai-assessment")
         expect(page.locator("#bankError")).to_be_visible()
         page.locator("#key-settings-open").click()
-        for value in (old_key, key):
+        confirm = page.locator("#key-test-confirmation")
+        test_key = page.locator("#key-settings-test")
+        expect(test_key).to_be_disabled()
+        provider.assert_not_called()
+        for index, value in enumerate((old_key, key)):
+            provider_reply.status = 200 if index == 0 else 401
             page.locator("#key-settings-input").fill(value)
             page.locator("#key-settings-save").click()
             expect(page.locator("#key-settings-input")).to_have_value("")
-            expect(page.locator("#key-settings-state")).to_contain_text("Saved")
+            if index == 0:
+                expect(confirm).to_be_visible()
+                expect(page.locator("#key-test-message")).to_contain_text(model)
+                page.locator("#key-test-close").click()
+            else:
+                expect(page.locator("#key-settings-state")).to_contain_text(re.compile("reject|invalid|denied|refused|unauthori", re.I))
+                expect(confirm).not_to_be_visible()
             assert app.key_settings.protect(path.read_bytes(), decrypt=True).decode() == value
+            request = connection.request.call_args
+            assert request.args[:2] == ("POST", "/v1/realtime/client_secrets")
+            assert json.loads(request.args[2])["session"] == {"type":"realtime", "model":model}
+            assert request.kwargs["headers"]["Authorization"] == "Bearer " + value
+            assert connection.request.call_count == index + 1
+        # Retrying uses the saved DPAPI value, with no input and no second save.
+        saved_bytes = path.read_bytes()
+        provider_reply.status = 200
+        test_key.click()
+        expect(confirm).to_be_visible()
+        expect(page.locator("#key-test-message")).to_contain_text(model)
+        page.locator("#key-test-close").click()
+        assert connection.request.call_count == 3 and path.read_bytes() == saved_bytes
+        page.locator("#key-settings-close").click()
+        # A successful HTTP status for the wrong model must never earn a confirmation.
+        provider_reply.read.side_effect = lambda limit: receipt("unrelated-model")
+        assert post("key-test", {})[0] != 200
+        assert post("key-test", {}, "")[0] == 403
+        assert connection.request.call_count == 4
         # Decrypt in a fresh process and communicate the comparison without printing the key.
         compare = ("import hashlib,key_settings as k; "
                    "print(hashlib.sha256(k.protect(k.path().read_bytes(),decrypt=True)).hexdigest())")
@@ -69,6 +114,7 @@ def run():
         page.reload()
         expect(page.locator("#ai-key-settings")).to_contain_text("Using saved key")
         assert not page.locator("#ai-consent").is_checked()
+        assert connection.request.call_count == 4
         reply = {"mode":"audio", "criteria":{name:{"score":None, "evidence":[], "uncertainty":"Fixture."}
                                               for name in app.scoring.CRITERIA}}
         send = stack.enter_context(patch.object(app.scoring, "send_once", return_value=(json.dumps(reply), "fixture")))
@@ -91,7 +137,7 @@ def run():
         page.locator("#key-settings-remove").click()
         expect(page.locator("#key-settings-state")).to_contain_text("No saved key")
         assert not path.exists()
-    print("PASS: isolated DPAPI save, replace, restart, gated scoring, removal and desktop-only access.")
+    print("PASS: isolated DPAPI save and replace, verified success popup, rejection, manual retry, model mismatch, restart, consent and removal.")
 
 
 if __name__ == "__main__":

@@ -112,8 +112,8 @@ button,select,input,textarea{font:inherit;color:inherit}button,select{border:1px
   .paperActions{grid-column:1/-1}
 }
 @media(max-width:740px){.headActions,.paperControls{justify-content:flex-start}.heading{flex-wrap:wrap}.paperControls button{max-width:none}}
-#key-settings{width:min(28rem,92vw);padding:1.5rem;border:1px solid var(--line);border-radius:14px;color:var(--ink);background:var(--surface)}
-#key-settings::backdrop{background:rgba(0,0,0,.45)}
+#key-settings,#key-test-confirmation{width:min(28rem,92vw);padding:1.5rem;border:1px solid var(--line);border-radius:14px;color:var(--ink);background:var(--surface)}
+#key-settings::backdrop,#key-test-confirmation::backdrop{background:rgba(0,0,0,.45)}
 #key-settings label{display:block;margin:1rem 0 .4rem;font-weight:600}
 #key-settings-input{width:100%;padding:.6rem .8rem;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 #key-settings-state{margin:.6rem 0;color:var(--soft)}

@@ -25,7 +25,7 @@ const LiveExaminer = (() => {
     const messages = {
       microphone: ["Microphone unavailable. Check permission and the selected device, then repeat the question.",
         "麦克风不可用。请检查权限和录音设备，再点「重听本题」。"],
-      key: ["Check your OpenAI key and model access, then repeat the question.", "请检查 OpenAI 密钥和模型权限，再点「重听本题」。"],
+      key: ["Open Settings and test the saved key, then repeat the question.", "请到「设置」测试已保存的密钥，再点「重听本题」。"],
       quota: ["Check your OpenAI quota, then repeat the question.", "请检查 OpenAI 可用额度，稍后点「重听本题」。"],
       audio: ["Check your audio output, then repeat the question.", "请检查声音输出，再点「重听本题」。"],
       intent: ["Could not understand this turn. Use Repeat question to hear the same question and try again.",

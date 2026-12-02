@@ -16,7 +16,10 @@ if (RecordingDisk.available()) {
     }
   });
   const settings = byId("key-settings"), settingInput = byId("key-settings-input");
-  const settingStatus = byId("key-settings-state");
+  const settingStatus = byId("key-settings-state"), testKey = byId("key-settings-test");
+  const keyConfirmation = byId("key-test-confirmation");
+  const realtimeModel = "gpt-realtime-2.1-mini";
+  let keyMessage = null, settingsGeneration = 0;
   const folderInput = byId("recording-folder"), folderAction = byId("recording-folder-apply");
   const folderStatus = byId("recording-folder-state");
   const nativePicker = window.chrome?.webview;
@@ -41,6 +44,8 @@ if (RecordingDisk.available()) {
     byId("key-settings-remove").hidden = !hasSavedKey;
     byId("key-settings-remove").disabled = changingKey;
     byId("key-settings-save").disabled = changingKey || !settingInput.value.trim();
+    testKey.hidden = !hasSavedKey;
+    testKey.disabled = changingKey || !hasSavedKey || Boolean(settingInput.value.trim());
     settingInput.disabled = changingKey;
   }
 
@@ -93,8 +98,14 @@ if (RecordingDisk.available()) {
     byId("recording-folder-label").textContent = t("Mock interview recording folder", "模考录音保存文件夹");
     folderAction.textContent = nativePicker ? t("Choose folder…", "选择文件夹…") : t("Save folder", "保存位置");
     byId("key-settings-label").textContent = t("OpenAI API key", "OpenAI API 密钥");
-    byId("key-settings-save").textContent = hasSavedKey ? t("Replace key", "更换密钥") : t("Save key", "保存密钥");
+    byId("key-settings-save").textContent = hasSavedKey ? t("Replace and test", "更换并验证") : t("Save and test", "保存并验证");
     byId("key-settings-remove").textContent = t("Remove saved key", "删除已保存的密钥");
+    testKey.textContent = t("Test saved key", "测试已保存的密钥");
+    byId("key-test-message").textContent = t("OpenAI confirmed access to the realtime voice model ", "OpenAI 已确认此密钥可访问实时语音模型 ") + realtimeModel + t(".", "。");
+    byId("key-test-close").textContent = t("OK", "确定");
+    settingStatus.textContent = keyMessage ? t(...keyMessage) : (hasSavedKey
+      ? t("Saved for this Windows account.", "已为当前 Windows 账户保存密钥。")
+      : t("No saved key.", "尚未保存密钥。"));
     byId("key-settings-close").textContent = t("Close", "关闭");
     byId("settings-key-help").textContent = t("Manage OpenAI keys", "获取或管理 OpenAI 密钥");
     byId("ai-consent-label").textContent = t(
@@ -119,7 +130,7 @@ if (RecordingDisk.available()) {
     const response = await fetch("/api/scoring/" + route, {
       method:"POST", mode:"same-origin", redirect:"error", cache:"no-store",
       headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload),
-      signal:AbortSignal.timeout(route === "assess" ? 330000 : 15000)
+      signal:AbortSignal.timeout(route === "assess" ? 330000 : route === "key-test" ? 25000 : 15000)
     });
     const receipt = await response.json();
     if (!response.ok || receipt.ok !== true) {
@@ -173,28 +184,72 @@ if (RecordingDisk.available()) {
     }
   }
 
+  function keyTestFailure(reason) {
+    switch (reason) {
+      case "key-test-rejected":
+        return ["Saved key not verified. OpenAI rejected it. Replace the key and try again.", "密钥已保存，验证未通过。OpenAI 拒绝了这个密钥，请更换后重试。"];
+      case "key-test-permission":
+        return ["Saved key not verified. Check access to the realtime voice model, then test again.", "密钥已保存，验证未通过。请检查实时语音模型的访问权限后重试。"];
+      case "key-test-limited":
+        return ["Saved key not verified. Check API limits and quota, then test again.", "密钥已保存，验证未通过。请检查 API 限额和配额后重试。"];
+      case "key-test-invalid-reply":
+        return ["Saved key not verified. OpenAI did not confirm realtime voice access. Test again.", "密钥已保存，OpenAI 未确认实时语音权限。请重新验证。"];
+      case "key-test-missing":
+        return ["Could not read the saved key. Save it again and retry.", "无法读取已保存的密钥。请重新保存并验证。"];
+      default:
+        return ["Saved key not verified. Check your connection and test again.", "密钥已保存，尚未验证成功。请检查网络后重试。"];
+    }
+  }
+
+  async function verifySavedKey(generation) {
+    keyMessage = ["Saved. Checking realtime voice access with OpenAI…", "密钥已保存，正在向 OpenAI 验证实时语音权限…"];
+    translate();
+    try {
+      const receipt = await request("key-test", {});
+      if (receipt.verified !== true || receipt.model !== realtimeModel) throw new Error("key-test-invalid-reply");
+      if (settingsGeneration !== generation || !settings.open) {
+        keyMessage = null;
+        return;
+      }
+      keyMessage = ["Saved. Realtime voice access verified.", "密钥已保存，实时语音权限验证通过。"];
+      keyConfirmation.showModal();
+    } catch (error) {
+      keyMessage = settingsGeneration === generation ? keyTestFailure(error.message) : null;
+    }
+  }
+
   async function keyAction(route, data) {
+    if (changingKey) return;
+    const generation = settingsGeneration;
     changingKey = true;
     updateControls();
     try {
+      if (route === "key-test") {
+        if (hasSavedKey) await verifySavedKey(generation);
+        return;
+      }
       const receipt = await request(route, data);
-      storageSupported = receipt.supported === true;
-      hasSavedKey = storageSupported && receipt.saved === true;
+      if (typeof receipt.supported !== "boolean" || typeof receipt.saved !== "boolean" ||
+          (route === "key-save" && (!receipt.supported || !receipt.saved)) ||
+          (route === "key-delete" && (!receipt.supported || receipt.saved))) throw new Error();
+      storageSupported = receipt.supported;
+      hasSavedKey = storageSupported && receipt.saved;
+      keyMessage = null;
       byId("mock-key-field").dataset.saved = String(hasSavedKey);
       if (workspaceView === "mock") render();
-      settingStatus.textContent = hasSavedKey ? t("Saved for this Windows account.", "已为当前 Windows 账户保存密钥。") :
-        t("No saved key.", "尚未保存密钥。");
       if (route !== "key-status") {
         settingInput.value = "";
         keyInput.value = "";
         consent.checked = false;
       }
-      translate();
-    } catch (error) {
-      settingStatus.textContent = error.message;
+      if (route === "key-save") await verifySavedKey(generation);
+    } catch {
+      keyMessage = route === "key-save"
+        ? ["Could not confirm the key was saved. Reopen Settings and try again.", "未能确认密钥已保存。请重新打开设置并重试。"]
+        : ["Could not read the key settings. Reopen Settings and try again.", "无法读取密钥设置。请重新打开设置并重试。"];
     } finally {
       changingKey = false;
-      updateControls();
+      translate();
     }
   }
   function updateFolderControls() {
@@ -247,6 +302,7 @@ if (RecordingDisk.available()) {
     if (event.key === "Enter") { event.preventDefault(); if (!folderAction.disabled) folderAction.click(); }
   });
   function openSettings() {
+    settingsGeneration++;
     settingInput.value = "";
     if (nativePicker) { micAccess.disabled = true; nativePicker.postMessage("microphone-status"); }
     settings.showModal();
@@ -264,6 +320,9 @@ if (RecordingDisk.available()) {
   byId("ai-key-settings").addEventListener("click", openSettings);
   byId("key-settings-close").addEventListener("click", () => settings.close());
   settings.addEventListener("close", () => { settingInput.value = ""; });
+  testKey.addEventListener("click", () => {
+    if (!testKey.disabled) keyAction("key-test", {});
+  });
   settingInput.addEventListener("input", updateControls);
   settings.querySelector("form").addEventListener("submit", event => {
     event.preventDefault();

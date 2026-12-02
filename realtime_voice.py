@@ -1,7 +1,9 @@
 """Negotiate the audio peer connection with OpenAI. Media flows over WebRTC."""
 import http.client
 import json
+import re
 import secrets
+import time
 
 
 MODEL = "gpt-realtime-2.1-mini"
@@ -13,6 +15,48 @@ class VoiceError(Exception):
     def __init__(self, status, message):
         super().__init__(message)
         self.status = status
+
+
+def verify_key(key):
+    """Request a short-lived Realtime credential, then discard it without opening a media connection."""
+    body = json.dumps({"session": {"type": "realtime", "model": MODEL},
+                       "expires_after": {"anchor": "created_at", "seconds": 10}}).encode("ascii")
+    conn = http.client.HTTPSConnection("api.openai.com", timeout=8)
+    try:
+        conn.request("POST", "/v1/realtime/client_secrets", body,
+                     headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
+        response = conn.getresponse()
+        if response.status == 401:
+            raise VoiceError(401, "key-test-rejected")
+        if response.status in (403, 404):
+            raise VoiceError(403, "key-test-permission")
+        if response.status == 429:
+            raise VoiceError(429, "key-test-limited")
+        if not 200 <= response.status < 300:
+            raise VoiceError(502, "key-test-unavailable")
+        limit = 64 * 1024
+        raw = response.read(limit + 1)
+        if len(raw) > limit:
+            raise VoiceError(502, "key-test-invalid-reply")
+        receipt = json.loads(raw)
+        if not isinstance(receipt, dict):
+            raise VoiceError(502, "key-test-invalid-reply")
+        session = receipt.get("session")
+        secret = receipt.get("value")
+        expiry = receipt.get("expires_at")
+        if not (isinstance(session, dict) and session.get("type") == "realtime"
+                and session.get("object") == "realtime.session" and session.get("model") == MODEL
+                and isinstance(session.get("id"), str) and re.fullmatch(r"[!-~]+", session["id"])
+                and isinstance(secret, str) and re.fullmatch(r"ek_[!-~]+", secret)
+                and type(expiry) is int and expiry > time.time()):
+            raise VoiceError(502, "key-test-invalid-reply")
+        return {"ok": True, "verified": True, "model": MODEL}
+    except (ValueError, RecursionError):
+        raise VoiceError(502, "key-test-invalid-reply") from None
+    except (OSError, http.client.HTTPException):
+        raise VoiceError(502, "key-test-unavailable") from None
+    finally:
+        conn.close()
 
 
 def valid_audio_sdp(value):
