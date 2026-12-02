@@ -139,3 +139,9 @@ button,select,input,textarea{font:inherit;color:inherit}button,select{border:1px
 .candidate #mock-end{margin-top:8px;background:transparent;color:inherit;border-color:#8cafa1}
 
 #localBankTools{margin:1rem 0}#localBankTools summary{cursor:pointer}.localBankFields{display:grid;gap:.75rem;padding:.8rem 0;max-width:42rem}.localBankFields label{display:grid;gap:.3rem}.localBankFields textarea,.localBankFields input{font:inherit;max-width:100%}.localBankFields textarea{padding:.5rem;resize:vertical}
+
+.interview-review article { padding: 1rem 0; border-top: 1px solid var(--line); }
+.interview-review article h4 { margin: 0 0 .75rem; }
+.answer-comparison { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; overflow-wrap: anywhere; }
+.answer-comparison p { white-space: pre-wrap; margin: .25rem 0 .75rem; }
+.transcript-only .answer-revision { display: none; }

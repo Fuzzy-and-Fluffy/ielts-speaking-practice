@@ -170,6 +170,7 @@ def run():
                                timeout=10000)
         page.locator("#mock-end").click()
         expect(page.locator("#ai-result")).to_contain_text("Give a direct answer", timeout=20000)
+        expect(page.locator("#ai-submit")).to_be_hidden()
         expect(page.locator("#ai-result")).not_to_contain_text(feedback)
         expect(page.locator("#ai-list-status")).to_contain_text("Some recording folders or session files")
         page.locator("#language").select_option("zh")
@@ -192,6 +193,7 @@ def run():
         expect(page.locator("#ai-session")).to_be_visible()
         page.locator("#ai-session").select_option(session.name)
         expect(page.locator("#ai-result")).to_contain_text("先回答问题，再用一个具体例子展开")
+        expect(page.locator("#ai-submit")).to_be_hidden()
         expect(page.locator("#ai-result")).not_to_contain_text(feedback)
         assert sent.call_count == 1
 

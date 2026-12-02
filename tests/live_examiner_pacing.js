@@ -240,6 +240,30 @@ const cases = [
     volume(.04); vad("speech_started"); await advance(7000); assert.equal(count(), 0);
     volume(.007); await advance(9000); assert.equal(count(), 1, "lost stop ends in room noise");
   }],
+  ["verified Part 1 answer releases over a loud room tone present before speech", async ({advance, count, volume, vad}) => {
+    volume(.04); await advance(2000);
+    vad("speech_started"); volume(.09); await advance(1200);
+    volume(.04); await advance(1100); vad("speech_stopped"); vad("committed");
+    await advance(3500); assert.equal(count(), 1);
+  }],
+  ["observed trailing quiet counts toward Part 1 grace when the provider endpoint arrives late", async ({advance, count, volume, vad}) => {
+    volume(.001); await advance(1000);
+    vad("speech_started"); volume(.09); await advance(1200);
+    volume(.001); await advance(2300);
+    assert.equal(count(), 0, "local silence alone cannot release a known speaking item");
+    vad("speech_stopped"); vad("committed");
+    await advance(1050); assert.equal(count(), 1, "do not wait a second full grace period");
+  }],
+  ["a fresh answer continuation vetoes credited lead-out silence even before VAD", async ({advance, count, volume, vad}) => {
+    volume(.001); await advance(1100);
+    vad("speech_started"); volume(.08); await advance(1000);
+    volume(.001); await advance(2300); vad("speech_stopped"); vad("committed");
+    await advance(400); volume(.06); await advance(3000);
+    assert.equal(count(), 0, "pending endpoint cannot cut audible resumed speech");
+    vad("speech_started", "b"); await advance(600); volume(.001);
+    vad("speech_stopped", "b"); vad("committed", "b"); await advance(3200);
+    assert.equal(count(), 1);
+  }],
   ["steady hum after a completed spoken answer", async ({advance, count, volume, vad}) => {
     volume(.06); vad("speech_started"); await advance(3500);
     volume(.0099); vad("speech_stopped"); vad("committed"); await advance(9000);

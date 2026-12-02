@@ -236,13 +236,18 @@ const LiveExaminer = (() => {
         recentLevels.push(level);
         if (recentLevels.length > 5) recentLevels.shift();
         const newVoice = strongVoice || voiceRise;
+        turn.lastMicAt = now;
+        if (turn.speakingItem && newVoice) turn.itemWasAudible = true;
         if (turn.longTurn && turn.intentEvent && risingEdge) cancelIntent(call, turn);
         // Stable noise present at the verified endpoint must not hold a turn.
         // A fresh rise after it still protects a continuation, even if steady.
         turn.micLevel = level;
         const tolerance = Math.max(.001, level * .12);
-        const settled = (turn.opening || turn.longTurn) && recentLevels.length === 5 &&
-          Math.abs(level - turn.levelAtCommit) < tolerance && Math.max(...recentLevels) - Math.min(...recentLevels) < tolerance;
+        const stableLevel = recentLevels.length === 5 && Math.max(...recentLevels) - Math.min(...recentLevels) < tolerance;
+        if (turn.part1Pacing && !turn.lastItem && stableLevel) turn.roomLevel = level;
+        const matchesRoom = Math.abs(level - turn.roomLevel) < tolerance;
+        const settled = stableLevel && Math.abs(level - turn.levelAtCommit) < tolerance &&
+          (turn.opening || turn.longTurn || (matchesRoom && !turn.speakingItem));
         if (newVoice && !settled) {
           localSpeech = true;
           turn.quietSeconds = 0;
@@ -339,7 +344,10 @@ const LiveExaminer = (() => {
       if (turn.part1Pacing) {
         turn.speakingItem = msg.item_id;
         turn.lastItem = msg.item_id;
+        turn.itemWasAudible = false;
+        turn.levelAtCommit = undefined;
         turn.stoppedAt = null;
+        turn.quietAtStop = 0;
         turn.quietSeconds = 0;
       }
       return;
@@ -348,6 +356,9 @@ const LiveExaminer = (() => {
         turn.speakingItem && turn.speakingItem === msg.item_id) {
       turn.speakingItem = null;
       turn.stoppedAt = performance.now();
+      // Credit recent quiet following this item's audible speech. Retain a
+      // short guard after the provider's endpoint notification.
+      turn.quietAtStop = turn.itemWasAudible && turn.stoppedAt - turn.lastMicAt <= 400 ? turn.quietSeconds : 0;
       turn.advanceAt = turn.stoppedAt + 6000;
       return;
     }
@@ -377,7 +388,8 @@ const LiveExaminer = (() => {
       } else if (msg.item_id === turn.lastItem) {
         turn.speakingItem = null;
         turn.committedAt = performance.now();
-        turn.advanceAt = (turn.stoppedAt ?? turn.committedAt) + (turn.opening ? 600 : 2500);
+        const grace = turn.opening ? 600 : Math.max(800, 2500 - 1000 * (turn.quietAtStop || 0));
+        turn.advanceAt = (turn.stoppedAt ?? turn.committedAt) + grace;
       }
       return;
     }

@@ -903,7 +903,8 @@ function render() {
   const recordSwitch = byId("mock-record-toggle");
   byId("recordingSection").hidden = byId("audioLink").hidden = unavailable || !recordSwitch.checked || (!everStarted && !startingInterview);
   recordSwitch.disabled = startingInterview || everStarted;
-  byId("mock-record-label").textContent = t("Record interview", "面试录音");
+  byId("mock-record-label").textContent = RecordingDisk.available()
+    ? t("Record and score interview", "面试录音并自动估分") : t("Record interview", "面试录音");
   byId("mock-record-value").textContent = recordSwitch.checked ? t("On", "开") : t("Off", "关");
   byId("mock-record-notice").textContent = RecordingDisk.available()
     ? t("Turn on with both speakers’ consent. Ending the interview saves the files and sends the audio to OpenAI for a paid assessment.",

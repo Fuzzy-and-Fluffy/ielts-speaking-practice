@@ -2,6 +2,7 @@
 if (RecordingDisk.available()) {
   const picker = byId("ai-session"), keyInput = byId("ai-key");
   const consent = byId("ai-consent"), submit = byId("ai-submit"), refresh = byId("ai-refresh");
+  const complete = byId("ai-complete"), completeKey = byId("ai-complete-key"), completeSubmit = byId("ai-complete-submit");
   const listStatus = byId("ai-list-status"), status = byId("ai-status"), output = byId("ai-result");
   let sessions = [], listVersion = 0, loading = false, sending = false, refreshAfterSend = false;
   let picked = false, result = null, model = "", resultSaved = true;
@@ -31,8 +32,16 @@ if (RecordingDisk.available()) {
 
   function updateControls() {
     const available = Boolean(picker.value);
-    byId("ai-fields").hidden = !available;
+    byId("ai-fields").hidden = !available || sending || autoSelecting || Boolean(result);
     byId("ai-save").hidden = !result;
+    complete.hidden = !available || !result || !resultSaved || Array.isArray(result.interviewReview) || autoSelecting;
+    completeKey.hidden = byId("ai-complete-key-label").hidden = hasSavedKey;
+    completeKey.disabled = sending;
+    completeSubmit.disabled = sending || loading || !(hasSavedKey || completeKey.value.trim());
+    if (complete.hidden) {
+      complete.open = false;
+      completeKey.value = "";
+    }
     picker.disabled = !available || loading || sending || autoSelecting;
     refresh.disabled = loading || sending || autoSelecting;
     keyInput.disabled = consent.disabled = sending || Boolean(result);
@@ -49,7 +58,79 @@ if (RecordingDisk.available()) {
     settingInput.disabled = changingKey;
   }
 
+  let replayContext = null, replayBuffer = null, replayRequest = null, clip = null;
+  function stopReplay() {
+    if (clip) {
+      clip.button.textContent = clip.label;
+      clip.message.textContent = "";
+      if (clip.source) {
+        clip.source.onended = null;
+        clip.source.stop();
+        clip.source.disconnect();
+      }
+      clip = null;
+    }
+  }
+  function clearReplay() {
+    stopReplay();
+    replayRequest?.abort();
+    replayRequest = replayBuffer = null;
+    if (replayContext) {
+      replayContext.close().catch(() => {});
+      replayContext = null;
+    }
+  }
+  window.addEventListener("workspaceviewchange", event => { if (event.detail.view !== "mock") clearReplay(); });
+  window.addEventListener("pagehide", clearReplay);
+  async function replayAnswer(row, button, label, message) {
+    const same = clip?.button === button;
+    stopReplay();
+    if (same) return;
+    const current = clip = {button, label, message, source:null};
+    message.textContent = t(" Loading recording…", " 正在读取录音…");
+    try {
+      const ctx = replayContext ??= new AudioContext();
+      await ctx.resume();
+      if (clip !== current) return;
+      if (!replayBuffer) {
+        replayRequest = new AbortController();
+        replayBuffer = fetch("/api/scoring/recording", {
+          method:"POST", mode:"same-origin", redirect:"error", cache:"no-store",
+          headers:{"Content-Type":"application/json"}, body:JSON.stringify({sessionId:picker.value}),
+          signal:replayRequest.signal
+        }).then(async response => {
+          if (!response.ok) throw new Error();
+          return ctx.decodeAudioData(await response.arrayBuffer());
+        });
+      }
+      const buffer = await replayBuffer;
+      if (clip !== current) return;
+      const offset = row.startMs / 1000, end = Math.min(buffer.duration, row.endMs / 1000);
+      if (end <= offset) throw new Error();
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(ctx.destination);
+      source.onended = () => {
+        if (clip !== current) return;
+        source.disconnect();
+        clip = null;
+        button.textContent = label;
+      };
+      source.start(0, offset, end - offset);
+      current.source = source;
+      button.textContent = t("Stop replay", "停止回听");
+      message.textContent = "";
+    } catch {
+      if (clip !== current) return;
+      clearReplay();
+      message.textContent = t(" Could not play this segment. Check the saved recording and try again.", " 未能播放这段录音。请检查已保存的录音后重试。");
+    }
+  }
+
   function clearSelectionState() {
+    complete.open = false;
+    completeKey.value = "";
+    clearReplay();
     consent.checked = false;
     keyInput.value = "";
     result = null;
@@ -114,6 +195,9 @@ if (RecordingDisk.available()) {
     refresh.textContent = t("Refresh recordings", "刷新录音列表");
     submit.textContent = t("Send once and assess", "发送一次并估分");
     byId("ai-save").textContent = t("Download assessment", "保存评分结果");
+    byId("ai-complete-label").textContent = t("Add a transcript and answer comparisons", "补充本场逐字稿与逐题对照");
+    byId("ai-complete-key-label").textContent = t("OpenAI API key for this request", "本次使用的 OpenAI API 密钥");
+    completeSubmit.textContent = t("Generate from this recording", "使用本场录音生成");
     showOptions(picker.value);
     if (!loading && !listStatus.dataset.error) listStatus.textContent = recordingListMessage();
     if (sending) status.textContent = t("Assessing the recording… Keep this page open.", "正在评估录音，请保持页面打开。");
@@ -121,7 +205,8 @@ if (RecordingDisk.available()) {
       status.textContent = (result.status === "incomplete" ? t("Assessment incomplete", "本次未能评分") :
         result.status === "partial" ? t("Partial assessment", "部分单项已估分") : t("Assessment complete", "评分完成")) + (model ? " · " + model : "");
       if (!resultSaved) status.textContent += t(". Could not save the review. Download the assessment before closing.", "。未能将复盘写入文件夹，请在关闭前下载评分结果。");
-      output.replaceChildren(Scorecard.resultPanel(result, lang));
+      stopReplay();
+      output.replaceChildren(Scorecard.resultPanel(result, lang, replayAnswer));
     }
     updateControls();
   }
@@ -130,7 +215,7 @@ if (RecordingDisk.available()) {
     const response = await fetch("/api/scoring/" + route, {
       method:"POST", mode:"same-origin", redirect:"error", cache:"no-store",
       headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload),
-      signal:AbortSignal.timeout(route === "assess" ? 330000 : route === "key-test" ? 25000 : 15000)
+      signal:AbortSignal.timeout(["assess", "complete-review"].includes(route) ? 330000 : route === "key-test" ? 25000 : 15000)
     });
     const receipt = await response.json();
     if (!response.ok || receipt.ok !== true) {
@@ -334,9 +419,16 @@ if (RecordingDisk.available()) {
     }
   });
 
-  async function assessSession(id, key) {
-    if (sending || picker.value !== id || !consent.checked) return;
+  async function assessSession(id, key, completeReview = false) {
+    if (sending || picker.value !== id) return;
+    if (completeReview) {
+      if (!result || !resultSaved || Array.isArray(result.interviewReview)) return;
+      const recording = picker.selectedOptions[0].textContent;
+      if (!confirm(t("Send the selected recording to OpenAI to generate a transcript and answer comparisons? This uses your API credits. ",
+                     "将以下录音发送给 OpenAI，生成逐字稿和逐题对照？本次请求将使用你的 API 额度。") + recording)) return;
+    } else if (!consent.checked) return;
     const payload = {sessionId:id, consent:true};
+    completeKey.value = "";
     if (key) payload.apiKey = key;
     sending = true;
     consent.checked = false;
@@ -344,7 +436,7 @@ if (RecordingDisk.available()) {
     updateControls();
     status.textContent = t("Assessing the recording… Keep this page open.", "正在评估录音，请保持页面打开。");
     try {
-      const reply = await request("assess", payload);
+      const reply = await request(completeReview ? "complete-review" : "assess", payload);
       result = Scorecard.parse(JSON.stringify(reply.result), true);
       model = typeof reply.model === "string" ? reply.model : "";
       resultSaved = reply.saved !== false;
@@ -362,6 +454,10 @@ if (RecordingDisk.available()) {
       processPendingReviews();
     }
   }
+  completeKey.addEventListener("input", updateControls);
+  completeSubmit.addEventListener("click", () => {
+    if (!complete.hidden && !completeSubmit.disabled) assessSession(picker.value, hasSavedKey ? "" : completeKey.value.trim(), true);
+  });
   submit.addEventListener("click", () => {
     if (!submit.disabled) assessSession(picker.value, hasSavedKey ? "" : keyInput.value.trim());
   });
