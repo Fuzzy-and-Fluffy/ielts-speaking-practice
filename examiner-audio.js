@@ -94,8 +94,8 @@ const ExaminerAudio = (() => {
       if (current !== call) return;
       if (!response.ok) {
         if ([400, 401, 403].includes(response.status)) finish("error", t(
-          "Check your OpenAI key and voice model access, then press Repeat question.",
-          "请检查 OpenAI 密钥和语音模型权限，再点「重听本题」。"));
+          "Open Settings and test the saved key, then press Repeat question.",
+          "请到「设置」测试已保存的密钥，再点「重听本题」。"));
         else if (response.status === 429) finish("error", t(
           "OpenAI's quota or rate limit was reached. Check your balance, then press Repeat question.",
           "OpenAI 的额度或调用频率已达上限。请检查可用额度，稍后点「重听本题」。"));
