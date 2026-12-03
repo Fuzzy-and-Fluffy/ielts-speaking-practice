@@ -32,7 +32,7 @@ ASSETS = {
 }
 APP_FILES = ("app_version.py", "IELTS Speaking.html", "serve_examiner.py", "speaking_assessment.py", "assessment_source.py",
              "key_settings.py", "local_bank.py", "import_studio.py", "bank_evidence.py", "realtime_voice.py",
-             "talk_history.py", "recording_locations.py", "practice_history.py", "bank_transfer.py",
+             "talk_history.py", "talk_assessment.py", "recording_locations.py", "practice_history.py", "bank_transfer.py",
              "seasonal_merge.py", "seasonal-catalog-2026-09.json", "recall-2026-09.json",
              "recall-overlap-2026-09.json", "shared-practice-2026-09.json", "question-fingerprints-2026-09.json",
              "shared-bank-2026-09.json",

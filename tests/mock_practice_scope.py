@@ -52,6 +52,7 @@ def run():
                 return route.fulfill(json={"ok":True,"items":[]})
             page.route("**/*",serve)
             page.goto("http://localhost:8767/#mock")
+            page.locator("#language").select_option("en")
             page.locator("#mockScope > summary").click()
             return page
 

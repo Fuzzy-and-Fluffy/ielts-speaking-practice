@@ -97,6 +97,7 @@ const TalkCapture = (() => {
         this.failed = true;
       } finally {
         this.writing = false;
+        if (this.saved || this.failed) this.onSave?.(this.saved);
         this.change(this);
       }
     }
@@ -106,14 +107,14 @@ const TalkCapture = (() => {
       this.drain();
     }
 
-    async open(stream) {
+    async open(stream, model) {
       const context = this.context = new AudioContext({sampleRate});
       const code = URL.createObjectURL(new Blob([worklet], {type:"application/javascript"}));
       try {
         await context.audioWorklet.addModule(code);
         await context.resume();
         if (this.finishing) return;
-        await this.post("start", {startedAt:new Date().toISOString(), sampleRate});
+        await this.post("start", {startedAt:new Date().toISOString(), sampleRate, model});
         this.opened = true;
         if (this.finishing) return;
         const node = this.node = new AudioWorkletNode(context, "talk-pcm", {
@@ -250,6 +251,26 @@ const TalkCapture = (() => {
       return this.freezing;
     }
 
+    // Live transcript fragments have no provider turn ID. Index voiced regions of the
+    // recorded microphone itself, with boundaries on the same clock as learner.wav.
+    indexLiveMicrophone() {
+      let first = -1, last = -1;
+      for (let i = 0; i <= this.energy.length; i++) {
+        if (this.energy[i]) {
+          if (first < 0) first = i;
+          last = i;
+        } else if (first >= 0 && (i === this.energy.length || i - last >= 25)) {
+          if (last - first >= 4) this.markers.push({id:"mic-" + first, startMs:first * 20, endMs:(last + 1) * 20});
+          first = -1;
+        }
+      }
+    }
+
+    waitSaved() {
+      if (this.saved || this.failed || this.incomplete || !this.opened) return Promise.resolve(this.saved);
+      return new Promise(resolve => { this.onSave = resolve; });
+    }
+
     async finish(review) {
       if (this.finishing) return;
       this.finishing = true;
@@ -257,6 +278,7 @@ const TalkCapture = (() => {
         await this.opening;
         await this.freeze();
         if (!this.opened) return;
+        if (this.indexLive) this.indexLiveMicrophone();
         this.writeMarkers(true);
         if (review) this.enqueue("review", {review});
         // Keep a readable interrupted archive when the audio processor could not flush.

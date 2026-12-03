@@ -53,6 +53,7 @@ def open_page(browser, url, locale):
             route.abort()
     page.route("**/*", local_only)
     page.goto(url)
+    page.locator("#language").select_option("zh" if locale.startswith("zh") else "en")
     expect(page.locator("#practice-filter")).to_be_visible()
     return page
 
@@ -184,6 +185,7 @@ def check_file_preparation(browser):
         page.route("**/studio-bank.js*", lambda route: route.fulfill(content_type="text/javascript",
                    body="const BANK = " + json.dumps(BANK) + ";"))
         page.goto((ROOT / "IELTS Speaking.html").as_uri())
+        page.locator("#language").select_option("en")
         page.locator("#library-part2").click()
         row(page,CUE).get_by_role("button", name="Mark as prepared").click()
         expect(row(page,CUE).locator(".practiceStatus")).to_have_text("Prepared · no mock yet")

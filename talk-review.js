@@ -26,7 +26,9 @@ const TalkReview = (() => {
   }
   function draw(area, report, addReplay) {
     area.append(el("h2", bilingual("Conversation review", "本次对话复盘")));
-    area.append(el("p", bilingual(
+    area.append(el("p", report.basis === "learner-recording" ? bilingual(
+      "Practice estimates based on your microphone recording from this conversation.",
+      "根据本场考生麦克风录音估分。") : bilingual(
       "Practice feedback on " + report.count + " completed learner turns. Band estimates apply to this sample.",
       "本次分析了你的 " + report.count + " 段完整发言。参考分只适用于这段对话。")));
     for (const [key, en, zh] of criteria) {
@@ -65,6 +67,18 @@ const TalkReview = (() => {
     cancel();
     turns.clear();
     notice = report = null;
+    refresh();
+  }
+  function showArchived(value) {
+    report = null;
+    notice = unavailable;
+    if (value && Number.isInteger(value.count) && value.count > 0) {
+      try {
+        checkData(value.data);
+        report = value;
+        notice = null;
+      } catch { /* An incomplete response cannot be shown as a successful review. */ }
+    }
     refresh();
   }
   function checkData(parsed) {
@@ -147,5 +161,5 @@ const TalkReview = (() => {
     } catch { complete(unavailable); }
     return promise;
   }
-  return {observe, request, cancel, reset, refresh, drawSaved, snapshot: () => report, hasUserTurn: () => turns.size > 0};
+  return {observe, request, cancel, reset, refresh, drawSaved, showArchived, snapshot: () => report, hasUserTurn: () => turns.size > 0};
 })();

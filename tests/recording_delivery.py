@@ -51,6 +51,7 @@ def run(url, storage):
                 downloads = []
                 page.on("download", lambda item: downloads.append(item.suggested_filename))
                 page.goto(url)
+                page.locator("#language").select_option("en")
                 page.locator("#tab-mock").click()
                 page.locator("#mock-record-toggle").check()
                 page.locator("#toggle").click()

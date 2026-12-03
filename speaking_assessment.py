@@ -17,6 +17,12 @@ class InputIssue(Exception):
     """An actionable message suitable to show without exposing private content."""
 
 
+class ProviderRejection(InputIssue):
+    def __init__(self, status, message):
+        super().__init__(message)
+        self.status = status
+
+
 def read_file(path, label, extension, limit):
     if path.suffix.lower() != extension or not path.is_file():
         raise InputIssue(f"请选择考官页面导出的{label}（{extension}）。")
@@ -276,7 +282,7 @@ def send_once(payload, key):
             413: "录音超出服务接收上限。请使用较短的一场录音及其配套文件。",
             429: "额度不足或触发频率限制。请检查现有 API 额度与用量，再决定是否重试。",
         }
-        raise InputIssue(f"OpenAI 返回 HTTP {status}。{guidance.get(status, '请检查 API 服务状态和用量后再决定是否重试。')}")
+        raise ProviderRejection(status, f"OpenAI 返回 HTTP {status}。{guidance.get(status, '请检查 API 服务状态和用量后再决定是否重试。')}")
     try:
         reply = json.loads(raw)
         message = reply["choices"][0]["message"]

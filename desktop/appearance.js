@@ -6,6 +6,8 @@
         if (language) localStorage.setItem("ielts.lang", language);
         if (size) localStorage.setItem("ielts.size", size);
         if (voice) localStorage.setItem("ielts.voice", voice);
+        const model = "__TALK_MODEL__";
+        if (model) localStorage.setItem("ielts.talkModel", model);
         localStorage.setItem("ielts.examinerMode", "__EXAMINER_MODE__");
         localStorage.setItem("ielts.recordInterview", "__RECORD_INTERVIEW__");
         sessionStorage.setItem("ielts.appearanceLaunch", launch);
@@ -18,5 +20,7 @@
             chrome.webview.postMessage("size=" + control.value);
         if (control.id === "talk-voice" && control.selectedIndex >= 0)
             chrome.webview.postMessage("voice=" + control.value);
+        if (control.id === "talk-model" && ["gpt-realtime-2.1", "gpt-realtime-2.1-mini", "gpt-live-1.1"].includes(control.value))
+            chrome.webview.postMessage("talkModel=" + control.value);
     });
 })();

@@ -9,10 +9,11 @@ import os
 import re
 import sqlite3
 import struct
+import realtime_voice
 
 
 ID = r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
-ROUTE = re.compile(r"/api/talk-history/(" + ID + r")/(start|chunks/(?:0|[1-9]\d{0,6})|turns|finish|review|detail|audio)")
+ROUTE = re.compile(r"/api/talk-history/(" + ID + r")/(start|chunks/(?:0|[1-9]\d{0,6})|turns|finish|review|assess|detail|audio)")
 LIST = "/api/talk-history/list"
 TRACKS = {"learner": "learner.wav", "mix": "conversation.wav"}
 HEADER_SIZE = 44
@@ -56,12 +57,16 @@ def append_channel(path, rate, offset, samples):
 
 
 def summary(db, folder):
-    info = db.execute("SELECT started, rate, finished FROM session").fetchone()
+    db.row_factory = sqlite3.Row
+    info = db.execute("SELECT * FROM session").fetchone()
     require(info, "会话尚未开始保存。", 409)
-    started, rate, finished = info
+    started, rate, finished = info["started"], info["rate"], info["finished"]
+    db.row_factory = None
     last = db.execute("SELECT seq,frames FROM chunks ORDER BY seq DESC LIMIT 1").fetchone() or (-1, 0)
     meta = {"id": folder.name, "startedAt": started, "durationMs": math.ceil(last[1] * 1000 / rate),
             "status": "complete" if finished else "partial", "hasReview": checked(folder / "review.json").is_file()}
+    if "model" in info.keys() and info["model"]:
+        meta["model"] = info["model"]
     return meta, rate, last
 
 
@@ -91,14 +96,18 @@ def save_start(db, data):
         date = None
     require(date and date.tzinfo is not None and type(rate) is int and 8000 <= rate <= 96000,
             "对话日期或录音采样率无效。")
-    db.execute("CREATE TABLE IF NOT EXISTS session(started TEXT NOT NULL, rate INTEGER NOT NULL, finished INTEGER NOT NULL)")
+    model = data.get("model")
+    require(model is None or model in realtime_voice.CONVERSATION_MODELS, "语音模型无效，请重新选择。")
+    db.execute("CREATE TABLE IF NOT EXISTS session(started TEXT NOT NULL, rate INTEGER NOT NULL, finished INTEGER NOT NULL, model TEXT)")
     db.execute("CREATE TABLE IF NOT EXISTS chunks(seq INTEGER PRIMARY KEY, frames INTEGER NOT NULL, digest BLOB NOT NULL)")
     db.execute("CREATE TABLE IF NOT EXISTS turns(id TEXT PRIMARY KEY, start INTEGER NOT NULL, end INTEGER NOT NULL)")
-    old = db.execute("SELECT started,rate FROM session").fetchone()
+    if "model" not in {col[1] for col in db.execute("PRAGMA table_info(session)")}:
+        db.execute("ALTER TABLE session ADD COLUMN model TEXT")
+    old = db.execute("SELECT started,rate,model FROM session").fetchone()
     if old:
-        require(old == (started, rate), "会话已存在，开始信息不一致。", 409)
+        require(old == (started, rate, model), "会话已存在，开始信息不一致。", 409)
     else:
-        db.execute("INSERT INTO session VALUES(?,?,0)", (started, rate))
+        db.execute("INSERT INTO session(started,rate,finished,model) VALUES(?,?,0,?)", (started, rate, model))
 
 
 def save_chunk(db, folder, data, seq, rate, last, finished):

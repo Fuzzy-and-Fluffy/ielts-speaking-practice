@@ -72,6 +72,7 @@ def run():
 
         page.route("**/api/scoring/recording", audio)
         page.goto(f"http://127.0.0.1:{server.server_port}")
+        page.locator("#language").select_option("en")
         page.locator("#tab-mock").click()
         card = page.locator("#ai-result")
         first, second = card.locator("article").nth(0), card.locator("article").nth(1)

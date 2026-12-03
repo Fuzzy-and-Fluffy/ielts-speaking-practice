@@ -45,6 +45,7 @@ def run():
                 try:
                     page = browser.new_page(locale="en-AU")
                     page.goto(url)
+                    page.locator("#language").select_option("en")
                     page.locator("#key-settings-open").click()
                     field = page.locator("#recording-folder")
                     expect(field).to_have_value(str(default))

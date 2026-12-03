@@ -5,7 +5,7 @@ function setting(key, fallback) {
 function saveSetting(key, value) {
   try { localStorage.setItem("ielts." + key, value); } catch { /* The interview also runs offline with storage disabled. */ }
 }
-let lang = setting("lang", navigator.language.startsWith("zh") ? "zh" : "en");
+let lang = setting("lang", "zh") === "en" ? "en" : "zh";
 const t = (en, zh) => lang === "zh" ? zh : en;
 const lengths = [30, 240, 30, 60, 120, 30, 270, 0];
 const english = ["Introduction", "Interview", "Introduce the cue card", "Preparation", "Long turn", "Rounding off", "Discussion", "Closing"];

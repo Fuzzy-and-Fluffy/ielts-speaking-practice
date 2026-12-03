@@ -184,6 +184,7 @@ def check(browser, url):
 
     try:
         page.goto(url + "#mock")
+        page.locator("#language").select_option("en")
         live = page.locator("#examiner-live-toggle")
         expect(live).not_to_be_checked()
         expect(page.locator("#mock-record-toggle")).not_to_be_checked()

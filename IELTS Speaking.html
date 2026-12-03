@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark">
 <title>IELTS Speaking Practice</title><style>:root{color-scheme:light dark;--bg:#f7f8f5;--surface:#fff;--ink:#182d25;--soft:#4e6258;--line:#cbd4cb;--accent:#24674e;--selected:#dfefe4;font:100%/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
 *{box-sizing:border-box}body{margin:0}header{border-bottom:1px solid var(--line);background:var(--surface)}.bar,main,footer{max-width:1180px;margin:auto;padding:0 4vw}.bar,.brand,.settings,.heading,.timerTop,.nextbar,.recorder-actions,footer{display:flex;align-items:center}.bar{justify-content:space-between;min-height:72px;gap:12px}.brand{gap:12px;font-size:1.15rem}.mark{background:#20533f;width:37px;height:37px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:3px}.mark i{height:8px;width:3px;background:#e4f3bc;border-radius:2px}.mark i:nth-child(2),.mark i:nth-child(4){height:15px}.mark i:nth-child(3){height:23px}.settings{gap:12px}.settings label span{margin-right:5px;color:var(--soft);font-size:.9rem}
@@ -198,7 +198,7 @@ button,select,input,textarea{font:inherit;color:inherit}button,select{border:1px
 #historyDetail h3, #talk-review-result h3 { margin-top: 20px; }
 </style></head>
 <body>
-<header><div class="bar"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b>IELTS Speaking Practice</b></div><div class="settings"><label><span id="langLabel"></span><select id="language" aria-label="Language / 语言"><option value="en">English</option><option value="zh">中文</option></select></label><label><span id="sizeLabel"></span><select id="size"></select></label></div><button id="key-settings-open" aria-haspopup="dialog" type="button" hidden></button></div></header>
+<header><div class="bar"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b>IELTS Speaking Practice</b></div><div class="settings"><label><span id="langLabel"></span><select id="language" aria-label="Language / 语言"><option value="en">English</option><option value="zh" selected>中文</option></select></label><label><span id="sizeLabel"></span><select id="size"></select></label></div><button id="key-settings-open" aria-haspopup="dialog" type="button" hidden></button></div></header>
 <dialog id="key-settings" aria-labelledby="key-settings-title"><form method="dialog">
 <h2 id="key-settings-title"></h2>
 <div id="desktop-microphone" hidden><label for="microphone-access" id="microphone-access-label"></label>
@@ -318,6 +318,13 @@ button,select,input,textarea{font:inherit;color:inherit}button,select{border:1px
       <input type="password" id="talk-key" autocomplete="off" autocapitalize="off" spellcheck="false">
     </div>
     <button type="button" id="talk-settings" hidden></button>
+    <label class="talkVoice"><span id="talk-model-label"></span>
+      <select id="talk-model">
+        <option value="gpt-realtime-2.1">GPT-Realtime-2.1</option>
+        <option value="gpt-realtime-2.1-mini">GPT-Realtime-2.1 mini</option>
+        <option value="gpt-live-1.1" selected>GPT-Live-1.1</option>
+      </select>
+    </label>
     <div class="talkActions">
       <div class="talkVoiceControls">
         <label class="talkVoice"><span id="talk-voice-label"></span>
@@ -2348,7 +2355,7 @@ function setting(key, fallback) {
 function saveSetting(key, value) {
   try { localStorage.setItem("ielts." + key, value); } catch { /* The interview also runs offline with storage disabled. */ }
 }
-let lang = setting("lang", navigator.language.startsWith("zh") ? "zh" : "en");
+let lang = setting("lang", "zh") === "en" ? "en" : "zh";
 const t = (en, zh) => lang === "zh" ? zh : en;
 const lengths = [30, 240, 30, 60, 120, 30, 270, 0];
 const english = ["Introduction", "Interview", "Introduce the cue card", "Preparation", "Long turn", "Rounding off", "Discussion", "Closing"];
@@ -3210,7 +3217,7 @@ function render() {
   byId("sourceShishi").textContent = t("ShiShi AP Center · classroom versions of reported topics", "石室 AP 中心 · 回忆话题及课堂版追问");
   byId("sourceGuangzhou").textContent = t("Guangzhou Global Education · October reports by test centre", "广州环球教育 · 10 月按考点整理的考生回忆");
   byId("creditsLink").textContent = t("Sources and credits", "来源与致谢");
-  byId("footerText").textContent = t("Local mock · v0.2.2","本机模拟面试 · v0.2.2");
+  byId("footerText").textContent = t("Local mock · v0.2.3","本机模拟面试 · v0.2.3");
   if (workspaceView === "library" && hasBank) renderLibrary();
   if (!paper || workspaceView !== "mock") return;
   if (!candidate) renderPreview();
@@ -4143,7 +4150,9 @@ const TalkReview = (() => {
   }
   function draw(area, report, addReplay) {
     area.append(el("h2", bilingual("Conversation review", "本次对话复盘")));
-    area.append(el("p", bilingual(
+    area.append(el("p", report.basis === "learner-recording" ? bilingual(
+      "Practice estimates based on your microphone recording from this conversation.",
+      "根据本场考生麦克风录音估分。") : bilingual(
       "Practice feedback on " + report.count + " completed learner turns. Band estimates apply to this sample.",
       "本次分析了你的 " + report.count + " 段完整发言。参考分只适用于这段对话。")));
     for (const [key, en, zh] of criteria) {
@@ -4182,6 +4191,18 @@ const TalkReview = (() => {
     cancel();
     turns.clear();
     notice = report = null;
+    refresh();
+  }
+  function showArchived(value) {
+    report = null;
+    notice = unavailable;
+    if (value && Number.isInteger(value.count) && value.count > 0) {
+      try {
+        checkData(value.data);
+        report = value;
+        notice = null;
+      } catch { /* An incomplete response cannot be shown as a successful review. */ }
+    }
     refresh();
   }
   function checkData(parsed) {
@@ -4264,7 +4285,7 @@ const TalkReview = (() => {
     } catch { complete(unavailable); }
     return promise;
   }
-  return {observe, request, cancel, reset, refresh, drawSaved, snapshot: () => report, hasUserTurn: () => turns.size > 0};
+  return {observe, request, cancel, reset, refresh, drawSaved, showArchived, snapshot: () => report, hasUserTurn: () => turns.size > 0};
 })();
 </script><script>// History is read from the local workbench, so reinstalling or changing its port keeps the same files.
 const TalkHistory = (() => {
@@ -4410,7 +4431,7 @@ const TalkHistory = (() => {
       const time = formatDate(x.startedAt, {hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
       const state = x.status === "partial" ? say(" · Partial", " · 部分录音") : "";
       const reviewed = x.hasReview ? say(" · Reviewed", " · 有复盘") : "";
-      return new Option(time + " · " + duration(x.durationMs) + state + reviewed, x.id);
+      return new Option([time, duration(x.durationMs), x.model].filter(Boolean).join(" · ") + state + reviewed, x.id);
     });
     picker.replaceChildren(new Option(say("Select a conversation", "选择一次对话"), ""), ...options);
     picker.value = rows.some(x => x.id === keep) ? keep : "";
@@ -4595,6 +4616,7 @@ const TalkCapture = (() => {
         this.failed = true;
       } finally {
         this.writing = false;
+        if (this.saved || this.failed) this.onSave?.(this.saved);
         this.change(this);
       }
     }
@@ -4604,14 +4626,14 @@ const TalkCapture = (() => {
       this.drain();
     }
 
-    async open(stream) {
+    async open(stream, model) {
       const context = this.context = new AudioContext({sampleRate});
       const code = URL.createObjectURL(new Blob([worklet], {type:"application/javascript"}));
       try {
         await context.audioWorklet.addModule(code);
         await context.resume();
         if (this.finishing) return;
-        await this.post("start", {startedAt:new Date().toISOString(), sampleRate});
+        await this.post("start", {startedAt:new Date().toISOString(), sampleRate, model});
         this.opened = true;
         if (this.finishing) return;
         const node = this.node = new AudioWorkletNode(context, "talk-pcm", {
@@ -4748,6 +4770,26 @@ const TalkCapture = (() => {
       return this.freezing;
     }
 
+    // Live transcript fragments have no provider turn ID. Index voiced regions of the
+    // recorded microphone itself, with boundaries on the same clock as learner.wav.
+    indexLiveMicrophone() {
+      let first = -1, last = -1;
+      for (let i = 0; i <= this.energy.length; i++) {
+        if (this.energy[i]) {
+          if (first < 0) first = i;
+          last = i;
+        } else if (first >= 0 && (i === this.energy.length || i - last >= 25)) {
+          if (last - first >= 4) this.markers.push({id:"mic-" + first, startMs:first * 20, endMs:(last + 1) * 20});
+          first = -1;
+        }
+      }
+    }
+
+    waitSaved() {
+      if (this.saved || this.failed || this.incomplete || !this.opened) return Promise.resolve(this.saved);
+      return new Promise(resolve => { this.onSave = resolve; });
+    }
+
     async finish(review) {
       if (this.finishing) return;
       this.finishing = true;
@@ -4755,6 +4797,7 @@ const TalkCapture = (() => {
         await this.opening;
         await this.freeze();
         if (!this.opened) return;
+        if (this.indexLive) this.indexLiveMicrophone();
         this.writeMarkers(true);
         if (review) this.enqueue("review", {review});
         // Keep a readable interrupted archive when the audio processor could not flush.
@@ -4822,6 +4865,10 @@ const Talk = (() => {
   const panel = byId("talkPanel"), studio = panel.querySelector(".talkStudio");
   const player = byId("talk-output"), key = byId("talk-key");
   const voice = byId("talk-voice");
+  const model = byId("talk-model");
+  const preferred = setting("talkModel", "");
+  if (Array.from(model.options).some(option => option.value === preferred)) model.value = preferred;
+  model.onchange = () => { saveSetting("talkModel", model.value); refresh(); };
   const previewButton = byId("talk-preview"), previewError = byId("talk-preview-error");
   let sample = null;
   voice.value = setting("voice", "alloy");
@@ -4842,6 +4889,9 @@ const Talk = (() => {
     speaking: ["Your partner is speaking", "AI 正在说话"],
     muted: ["Microphone muted", "麦克风已静音"],
     reviewing: ["Preparing your speaking review…", "正在复盘这次对话…"],
+    live: ["Connected. You can both speak at the same time.", "已连接。你和 AI 可以同时说话。"],
+    closing: ["Ending the conversation…", "正在结束对话…"],
+    closeUnknown: ["Disconnected. OpenAI did not confirm the session end or its final usage.", "连接已断开。OpenAI 未确认会话结束和最终用量。"],
     ended: ["Conversation ended", "对话已结束"],
     unsupported: ["Open the desktop app or localhost in a browser with microphone access.", "请在桌面应用或支持麦克风的浏览器中打开本机工作台。"],
     microphone: ["Microphone unavailable. Check the device and microphone permission, then try again.", "麦克风无法使用。请检查设备和麦克风权限后重试。"],
@@ -4937,17 +4987,21 @@ const Talk = (() => {
   function refresh() {
     const s = session, connected = Boolean(s?.ready);
     const shown = s?.playbackBlocked ? "playback" :
-      (s?.muted && phase === "listening" ? "muted" : phase);
+      (s?.muted && ["listening", "live"].includes(phase) ? "muted" : phase);
     studio.dataset.state = shown;
     byId("talk-title").textContent = t("English conversation", "英语自由对话");
     byId("talk-voice-label").textContent = t("AI voice", "AI 音色");
+    byId("talk-model-label").textContent = t("Conversation model", "对话模型");
+    model.disabled = Boolean(s);
     voice.disabled = Boolean(s);
     renderPreview();
     byId("talk-status").textContent = t(...messages[shown]);
     byId("talk-notice").textContent = t(
       "Starting sends your microphone audio to OpenAI and uses API credits. Both voices are recorded on this computer. You can interrupt the reply.",
       "开始后，你的声音会实时发送给 OpenAI 并使用 API 额度。双方声音会录在本机。你可以随时打断回复。");
-    byId("talk-review-note").textContent = t(
+    byId("talk-review-note").textContent = s?.live ? t(
+      "End & review sends your saved microphone recording to OpenAI GPT-Audio-1.5 for a separate API charge.",
+      "“结束并复盘”会将本机保存的本人麦克风录音发送给 OpenAI 的 gpt-audio-1.5，另行产生 API 费用。") : t(
       "End & review uses this conversation’s audio and additional API tokens for practice feedback.",
       "“结束并复盘”会使用本次对话的语音和额外 API 额度，生成练习反馈。");
     byId("talk-review-note").hidden = !connected;
@@ -4967,9 +5021,9 @@ const Talk = (() => {
     const review = byId("talk-review");
     review.textContent = t("End & review", "结束并复盘");
     review.hidden = !connected;
-    review.disabled = phase === "reviewing" || !TalkReview.hasUserTurn();
+    review.disabled = phase === "reviewing" || !(s?.live ? s.heardLearner : TalkReview.hasUserTurn());
     byId("talk-end").textContent = phase === "reviewing" ? t("Cancel review", "取消复盘") : t("End conversation", "结束对话");
-    byId("talk-end").hidden = !s;
+    byId("talk-end").hidden = !s || Boolean(s.closing);
     archiveStatus();
     TalkReview.refresh();
   }
@@ -4999,7 +5053,7 @@ const Talk = (() => {
     for (const track of stream?.getTracks() || []) track.stop();
   }
 
-  function end(reason = "ended") {
+  function release(reason) {
     const s = session;
     session = null;
     phase = reason;
@@ -5007,7 +5061,7 @@ const Talk = (() => {
       s.lastTurnReady?.();
       s.abort.abort();
       clearTimeout(s.timer);
-      if (s.capture) {
+      if (s.capture && !s.capture.finishing) {
         const review = s.reviewRequested ? TalkReview.snapshot() : null;
         s.capture.withReview = Boolean(review);
         void s.capture.finish(review);
@@ -5015,6 +5069,7 @@ const Talk = (() => {
       stopTracks(s.stream);
       s.events?.close();
       s.peer?.close();
+      s.reviewKey = "";
     }
     TalkReview.cancel();
     player.pause();
@@ -5024,11 +5079,93 @@ const Talk = (() => {
     refresh();
   }
 
+  function end(reason = "ended") {
+    const s = session;
+    if (s?.closing) {
+      s.cancelReview = true;
+      s.abort.abort();
+      return;
+    }
+    if (s?.live && s.liveStarted && s.events?.readyState === "open") {
+      void endLive(s, false, reason);
+    } else {
+      release(s?.live && s.sessionId && reason === "ended" ? "closeUnknown" : reason);
+    }
+  }
+
+  async function endLive(s, review, reason = "ended") {
+    s.closing = true;
+    s.ready = false;
+    s.playbackBlocked = false;
+    phase = review ? "reviewing" : "closing";
+    player.muted = true;
+    stopTracks(s.stream);
+    refresh();
+    const acknowledged = new Promise(resolve => {
+      const timeout = setTimeout(() => resolve(false), 3500);
+      s.closed = confirmed => { clearTimeout(timeout); resolve(confirmed); };
+      try { s.events.send(JSON.stringify({type:"session.close", event_id:crypto.randomUUID()})); }
+      catch { s.closed(false); }
+    });
+    const writing = s.capture.finish(null);
+    const confirmed = await acknowledged;
+    s.events.close();
+    s.peer.close();
+    try {
+      if (review && !s.cancelReview) {
+        await writing;
+        if (!await s.capture.waitSaved()) throw new Error("Recording could not be saved");
+        if (s.cancelReview) return;
+        const body = {consent:true, language:document.documentElement.lang.startsWith("zh") ? "zh" : "en"};
+        if (s.reviewKey) body.apiKey = s.reviewKey;
+        s.reviewKey = "";
+        const response = await fetch("/api/talk-history/" + s.capture.id + "/assess", {
+          method:"POST", mode:"same-origin", redirect:"error", cache:"no-store",
+          headers:{"Content-Type":"application/json"}, body:JSON.stringify(body), signal:s.abort.signal
+        });
+        const data = await response.json();
+        if (!response.ok || data.ok !== true) throw new Error("Review failed");
+        if (!s.cancelReview) {
+          TalkReview.showArchived(data.review);
+          if (TalkReview.snapshot()) { lastSave = "reviewed"; TalkHistory.saved(s.capture.id); }
+        }
+      }
+    } catch {
+      if (!s.cancelReview) TalkReview.showArchived(null);
+    } finally {
+      if (session === s) release(confirmed ? reason : "closeUnknown");
+    }
+  }
+
+  function liveEvent(s, message) {
+    if (message.type === "session.closed" && message.session?.id === s.sessionId) {
+      if (s.closing) s.closed(true);
+      else release("ended");
+      return;
+    }
+    if (message.type === "error") {
+      if (s.closing) s.closed(false);
+      else end(/quota|rate_limit/.test(message.error?.code || "") ? "quota" : "network");
+      return;
+    }
+    if (s.closing) return;
+    if (message.type === "session.started" && message.session?.id === s.sessionId && !s.liveStarted) {
+      clearTimeout(s.timer);
+      s.liveStarted = s.ready = true;
+      phase = "live";
+    } else if (s.liveStarted && message.type === "session.input_transcript.delta" &&
+        typeof message.delta === "string" && message.delta.trim()) {
+      s.heardLearner = true;
+    }
+    refresh();
+  }
+
   function onEvent(s, data) {
     if (session !== s) return;
     let message;
     try { message = JSON.parse(data); } catch { return; }
     if (!message || typeof message.type !== "string") return;
+    if (s.live) { liveEvent(s, message); return; }
     s.capture?.observe(message);
     TalkReview.observe(message);
     if (message.type === "input_audio_buffer.speech_started") s.uncommitted = true;
@@ -5061,7 +5198,8 @@ const Talk = (() => {
     TalkReview.reset();
     TalkHistory.attach(null);
     lastSave = "";
-    const s = {abort:new AbortController(), ready:false, muted:false, playbackBlocked:false, voice:voice.value};
+    const s = {abort:new AbortController(), ready:false, muted:false, playbackBlocked:false,
+      voice:voice.value, model:model.value, live:model.value === "gpt-live-1.1"};
     session = s;
     phase = "permission";
     refresh();
@@ -5095,24 +5233,47 @@ const Talk = (() => {
         });
       };
       peer.onconnectionstatechange = () => {
-        if (session === s && ["failed", "disconnected", "closed"].includes(peer.connectionState)) end("network");
+        if (session !== s || !["failed", "disconnected", "closed"].includes(peer.connectionState)) return;
+        if (s.closing) s.closed(false); else end("network");
       };
       const channel = s.events = peer.createDataChannel("oai-events");
       channel.onopen = () => {
-        if (session !== s) return;
+        if (session !== s || s.live || s.ready) return;
         clearTimeout(s.timer);
         s.ready = true;
         phase = "listening";
+        try {
+          // Use the session's greeting and conversation instructions for the first turn, too.
+          channel.send(JSON.stringify({type:"response.create", response:{output_modalities:["audio"]}}));
+        } catch { end("network"); return; }
         refresh();
       };
       channel.onmessage = event => onEvent(s, event.data);
-      channel.onerror = channel.onclose = () => { if (session === s) end("network"); };
+      channel.onerror = channel.onclose = () => {
+        if (session !== s) return;
+        if (s.closing) s.closed(false); else end("network");
+      };
       const offer = await peer.createOffer();
       if (session !== s) return;
       await peer.setLocalDescription(offer);
       if (session !== s) return;
-      const payload = {consent:true, sdp:offer.sdp, voice:s.voice};
-      if (keyMode === "once") payload.apiKey = key.value.trim();
+      if (s.live && peer.iceGatheringState !== "complete") await new Promise(resolve => {
+        const finish = () => {
+          peer.removeEventListener("icegatheringstatechange", check);
+          s.abort.signal.removeEventListener("abort", finish);
+          resolve();
+        };
+        const check = () => { if (peer.iceGatheringState === "complete") finish(); };
+        peer.addEventListener("icegatheringstatechange", check);
+        s.abort.signal.addEventListener("abort", finish, {once:true});
+        check();
+      });
+      if (session !== s) return;
+      const payload = {mode:"conversation", consent:true, sdp:peer.localDescription.sdp, voice:s.voice, model:s.model};
+      if (keyMode === "once") {
+        payload.apiKey = key.value.trim();
+        if (s.live) s.reviewKey = payload.apiKey;
+      }
       key.value = "";
       const response = await fetch("/api/voice/session", {method:"POST", mode:"same-origin",
         redirect:"error", cache:"no-store", headers:{"Content-Type":"application/json"},
@@ -5120,14 +5281,17 @@ const Talk = (() => {
       if (session !== s) return;
       const answer = await response.json();
       if (session !== s) return;
-      if (!response.ok || answer.ok !== true || !answer.sdp) {
+      if (!response.ok || answer.ok !== true || !answer.sdp || answer.model !== s.model ||
+          (s.live && (typeof answer.sessionId !== "string" || !answer.sessionId))) {
         const status = response.status;
         end(status === 429 ? "quota" : [401,403].includes(status) ? "keyError" : "network");
         return;
       }
+      s.sessionId = answer.sessionId;
       const capture = s.capture = new TalkCapture(archiveChanged);
+      capture.indexLive = s.live;
       archives.add(capture);
-      capture.opening = capture.open(stream);
+      capture.opening = capture.open(stream, s.model);
       try {
         await capture.opening;
       } catch {
@@ -5145,7 +5309,15 @@ const Talk = (() => {
 
   async function reviewCall() {
     const s = session;
-    if (!s?.ready || phase === "reviewing" || !TalkReview.hasUserTurn()) return;
+    if (!s?.ready || phase === "reviewing") return;
+    if (s.live) {
+      if (!s.heardLearner || !window.confirm(t(
+        "End this conversation and send your saved microphone recording to OpenAI GPT-Audio-1.5 for a speaking review? A separate API charge applies.",
+        "结束对话并将本机保存的本人麦克风录音发送给 OpenAI 的 gpt-audio-1.5 估分？这会另行产生 API 费用。"))) return;
+      await endLive(s, true);
+      return;
+    }
+    if (!TalkReview.hasUserTurn()) return;
     phase = "reviewing";
     s.reviewRequested = true;
     for (const track of s.stream.getAudioTracks()) track.enabled = false;

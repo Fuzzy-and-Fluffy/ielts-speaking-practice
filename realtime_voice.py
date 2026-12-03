@@ -7,6 +7,29 @@ import time
 
 
 MODEL = "gpt-realtime-2.1-mini"
+CONVERSATION_MODEL = "gpt-realtime-2.1"
+LIVE_MODEL = "gpt-live-1.1"
+CONVERSATION_MODELS = (CONVERSATION_MODEL, MODEL, LIVE_MODEL)
+GREETINGS = (
+    "Hey! How's it going?",
+    "Hi there! How are you doing?",
+    "Hello! How's your day going?",
+)
+CONVERSATION_INSTRUCTIONS = (
+    "You are a friendly English conversation partner for someone practising spoken English. "
+    "For your first turn, say only the opening line at a relaxed, natural pace. End your turn "
+    "there and wait for the learner to speak. "
+    "Listen for what they want to share. If they bring up a subject, respond directly to their "
+    "latest point, even if you had something else in mind. If they just greet you, give a generic "
+    "reply, or ask you to lead, start one everyday topic yourself with a small, concrete question "
+    "they can answer from experience. Skip topic menus. "
+    "Keep turns short. React to details with a comment when that feels natural. You needn't end "
+    "every turn with a question; when you do ask, ask only one. If a key word is unclear, ask for "
+    "clarification. Accept a correction and carry on with the corrected meaning. "
+    "Give them time to find their words. A pause or a single short reply can be part of their "
+    "thought. When they ask to move on, have nothing else to add, or the exchange has run its "
+    "course, introduce a fresh topic yourself. Link it to something they said when it fits."
+)
 VOICES = ("alloy", "ash", "ballad", "coral", "echo", "sage", "shimmer", "verse", "marin", "cedar")
 MAX_SDP_BYTES = 64 * 1024
 
@@ -77,25 +100,16 @@ def examiner_offer(offer):
     return direction == ["a=recvonly"]
 
 
-def negotiate(offer, key, voice="alloy", mode="conversation"):
-    if not valid_audio_sdp(offer):
-        raise VoiceError(400, "未收到有效的麦克风连接信息。请结束本次连接后重新开始。")
-    if mode not in ("conversation", "examiner", "live_examiner"):
-        raise VoiceError(400, "无法识别语音模式。请重新开始。")
-    if mode == "examiner" and not examiner_offer(offer):
-        raise VoiceError(400, "考官读题只接收声音。请重新开始读题。")
-    if voice not in VOICES:
-        raise VoiceError(400, "不支持所选的 AI 音色。请重新选择音色后开始对话。")
+def conversation_instructions():
+    return f"Opening line: {secrets.choice(GREETINGS)}\n{CONVERSATION_INSTRUCTIONS}"
+
+
+def realtime_offer(offer, voice, mode, model):
     session = {
         "type": "realtime",
-        "model": MODEL,
-        "instructions": (
-            "You are a friendly English conversation partner for IELTS speaking practice. "
-            "Speak natural English by default, listen carefully, and keep your spoken turns concise. "
-            "Let the learner lead or ask one follow-up question at a time."
-        ),
+        "model": model,
         "audio": {"input": {"turn_detection": {
-            "type": "server_vad", "create_response": True, "interrupt_response": True,
+            "type": "semantic_vad", "eagerness": "medium", "create_response": True, "interrupt_response": True,
         }}, "output": {"voice": voice}},
     }
     if mode == "examiner":
@@ -114,6 +128,8 @@ def negotiate(offer, key, voice="alloy", mode="conversation"):
         session["audio"]["input"] = {"turn_detection": {
             "type": "semantic_vad", "eagerness": "medium", "create_response": False, "interrupt_response": False,
         }}
+    else:
+        session["instructions"] = conversation_instructions()
     boundary = "ielts-" + secrets.token_hex(24)
     body = (
         f'--{boundary}\r\nContent-Disposition: form-data; name="sdp"\r\n'
@@ -121,23 +137,80 @@ def negotiate(offer, key, voice="alloy", mode="conversation"):
         f'--{boundary}\r\nContent-Disposition: form-data; name="session"\r\n'
         f'Content-Type: application/json\r\n\r\n{json.dumps(session)}\r\n--{boundary}--\r\n'
     ).encode("ascii")
+    return body, "multipart/form-data; boundary=" + boundary
+
+
+def live_offer(offer, voice):
+    # Live starts when this HTTP request succeeds. The opening belongs in its
+    # initial developer message; the browser must not request a second greeting.
+    return json.dumps({
+        "session": {
+            "model": LIVE_MODEL, "store": False, "audio": {"output": {"voice": voice}},
+            "instructions": conversation_instructions() + " Handle conversation directly without delegating tasks.",
+            "input": [{"type": "message", "role": "developer", "content": [{"type": "input_text",
+                       "text": "Say only the opening line, then wait for the learner to speak."}]}],
+            "client": {"data_channel": {"allowed_client_events": ["session.close"]}},
+        },
+        "transport": {"type": "webrtc", "sdp": offer},
+    }).encode("ascii"), "application/json"
+
+
+def live_answer(raw):
+    try:
+        reply = json.loads(raw)
+        session, transport = reply["session"], reply["transport"]
+        sid, answer = session["id"], transport["sdp"]
+        if (isinstance(sid, str) and re.fullmatch(r"[!-~]{1,256}", sid)
+                and session.get("model", LIVE_MODEL) == LIVE_MODEL
+                and transport["type"] == "webrtc" and valid_audio_sdp(answer)):
+            return {"ok": True, "sdp": answer, "model": LIVE_MODEL, "sessionId": sid}
+    except (ValueError, TypeError, KeyError, RecursionError):
+        pass
+    raise VoiceError(502, "OpenAI Live 返回的会话或音频连接信息不完整。请结束本次连接。")
+
+
+def negotiate(offer, key, voice="alloy", mode="conversation", *, model=None):
+    if not valid_audio_sdp(offer):
+        raise VoiceError(400, "未收到有效的麦克风连接信息。请结束本次连接后重新开始。")
+    if mode not in ("conversation", "examiner", "live_examiner"):
+        raise VoiceError(400, "无法识别语音模式。请重新开始。")
+    if mode == "examiner" and not examiner_offer(offer):
+        raise VoiceError(400, "考官读题只接收声音。请重新开始读题。")
+    if voice not in VOICES:
+        raise VoiceError(400, "不支持所选的 AI 音色。请重新选择音色后开始对话。")
+    if model is None:
+        # Clients predating the model picker only support the original Realtime protocol.
+        model = MODEL
+    if model not in (CONVERSATION_MODELS if mode == "conversation" else (MODEL,)):
+        raise VoiceError(400, "当前语音模式不支持所选模型。请重新选择。")
+    live = model == LIVE_MODEL
+    path = "/v1/live/sessions" if live else "/v1/realtime/calls"
+    body, content_type = live_offer(offer, voice) if live else realtime_offer(offer, voice, mode, model)
     conn = http.client.HTTPSConnection("api.openai.com", timeout=20)
     try:
-        conn.request("POST", "/v1/realtime/calls", body, headers={
-            "Authorization": "Bearer " + key, "Content-Type": "multipart/form-data; boundary=" + boundary,
+        conn.request("POST", path, body, headers={
+            "Authorization": "Bearer " + key, "Content-Type": content_type,
         })
         response = conn.getresponse()
         if response.status in (401, 403):
             raise VoiceError(response.status, "OpenAI 拒绝了连接。请检查 API 密钥、项目权限和模型访问权限。")
         if response.status == 429:
             raise VoiceError(429, "OpenAI 的额度或调用频率受限。请检查 API 余额，或稍后再连接。")
-        if not 200 <= response.status < 300:
+        if live and response.status == 404:
+            raise VoiceError(403, "当前项目无法使用所选 Live 模型。请检查模型权限，或手动选择其他模型。")
+        if not 200 <= response.status < 300 or (live and response.status != 201):
             raise VoiceError(502, "OpenAI 未能建立语音连接。请确认项目可使用实时语音模型后重试。")
+        if live:
+            limit = 2 * MAX_SDP_BYTES
+            raw = response.read(limit + 1)
+            if len(raw) > limit:
+                raise VoiceError(502, "OpenAI Live 返回的连接信息超过大小限制。请结束本次连接。")
+            return live_answer(raw)
         raw = response.read(MAX_SDP_BYTES + 1)
         answer = raw.decode("ascii") if raw.isascii() else ""
         if not valid_audio_sdp(answer):
             raise VoiceError(502, "OpenAI 的语音连接信息不完整。请结束本次连接后重试。")
-        return {"ok": True, "sdp": answer, "model": MODEL}
+        return {"ok": True, "sdp": answer, "model": model}
     except (OSError, http.client.HTTPException):
         raise VoiceError(502, "无法连接 OpenAI 实时语音服务。请检查网络后重新连接。") from None
     finally:

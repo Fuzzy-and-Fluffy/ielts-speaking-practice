@@ -7,7 +7,7 @@ using System.Reflection;
 public sealed class DesktopPreferences
 {
     private readonly string file;
-    private string language = "", size = "", voice = "";
+    private string language = "", size = "", voice = "", talkModel = "";
     private string examinerMode = "off", recordInterview = "off";
     public string Microphone { get; private set; }
 
@@ -33,6 +33,9 @@ public sealed class DesktopPreferences
             case "voice=sage": case "voice=shimmer": case "voice=verse": case "voice=marin": case "voice=cedar":
                 voice = choice.Substring(6);
                 return true;
+            case "talkModel=gpt-realtime-2.1": case "talkModel=gpt-realtime-2.1-mini": case "talkModel=gpt-live-1.1":
+                talkModel = choice.Substring("talkModel=".Length);
+                return true;
             case "examinerMode=off": case "examinerMode=read": case "examinerMode=live":
                 examinerMode = choice.Substring("examinerMode=".Length);
                 return true;
@@ -55,7 +58,7 @@ public sealed class DesktopPreferences
         try
         {
             File.WriteAllLines(temporary, new[] { "lang=" + language, "size=" + size, "voice=" + voice,
-                "examinerMode=" + examinerMode, "recordInterview=" + recordInterview, "microphone=" + Microphone });
+                "talkModel=" + talkModel, "examinerMode=" + examinerMode, "recordInterview=" + recordInterview, "microphone=" + Microphone });
             if (File.Exists(file)) File.Replace(temporary, file, null);
             else File.Move(temporary, file);
         }
@@ -72,6 +75,6 @@ public sealed class DesktopPreferences
             return reader.ReadToEnd().Replace("__ORIGIN__", origin.GetLeftPart(UriPartial.Authority))
                 .Replace("__LAUNCH__", Guid.NewGuid().ToString("N"))
                 .Replace("__LANGUAGE__", language).Replace("__SIZE__", size).Replace("__VOICE__", voice)
-                .Replace("__EXAMINER_MODE__", examinerMode).Replace("__RECORD_INTERVIEW__", recordInterview);
+                .Replace("__TALK_MODEL__", talkModel).Replace("__EXAMINER_MODE__", examinerMode).Replace("__RECORD_INTERVIEW__", recordInterview);
     }
 }

@@ -2,7 +2,7 @@
 
 Practise all three parts of IELTS Speaking on a Windows PC. Choose a question, sit a timed mock, record your answers and listen back. The question library shows which prompts you have reached in a mock. The interface supports English and Chinese.
 
-**Windows x64** · [Download the installer](https://github.com/Fuzzy-and-Fluffy/ielts-speaking-practice/releases/download/v0.2.2/IELTS-Speaking-Practice-0.2.2-Windows-x64.msi) · [Installation guide](INSTALL.md)
+**Windows x64** · [Download the installer](https://github.com/Fuzzy-and-Fluffy/ielts-speaking-practice/releases/download/v0.2.3/IELTS-Speaking-Practice-0.2.3-Windows-x64.msi) · [Installation guide](INSTALL.md)
 
 下载安装后，从开始菜单打开 **IELTS Speaking Practice**。程序在独立桌面窗口打开，安装包自带 Python。安装后即可离线使用完整当季题库，包括 53 个短答话题和 81 张长答卡。进入题库可筛选模考中已练和未练的题。
 
@@ -11,6 +11,12 @@ Practise all three parts of IELTS Speaking on a Windows PC. Choose a question, s
 After a scored mock, review each recorded answer alongside its transcript, suggested wording and advice. An older score can request a separate transcript with your confirmation.
 
 完成录音模考评分后，可以逐题查看原话、改写和建议，并回听对应片段。旧成绩可在确认后另行补做转写。
+
+## Free conversation
+
+On first launch, the app opens in Chinese. Free conversation starts with GPT-Live 1.1 selected. You can switch the interface to English or choose GPT-Realtime 2.1 or its mini version for a call. The partner greets you and waits for your reply. Bring your own subject, or say hello and let the partner lead. Live voice calls use your own OpenAI API account.
+
+首次打开应用时默认显示中文。「英语自由对话」默认选中 GPT-Live 1.1，点「开始」即可通话。你也可以切换界面语言或语音模型，应用会记住你的选择。陪练会先用英语问候，等你回话。你可以直接聊自己的事，也可以只打声招呼，让它带出话题。实时语音使用你自己的 OpenAI API 额度。
 
 ## Questions and recordings
 

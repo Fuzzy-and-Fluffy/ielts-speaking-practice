@@ -65,6 +65,7 @@ def run():
         page = browser.new_page(locale="en-US", extra_http_headers={"X-IELTS-Desktop":token})
         page.route("**/studio-bank.js", lambda route: route.abort())
         page.goto(url + "#ai-assessment")
+        page.locator("#language").select_option("en")
         expect(page.locator("#bankError")).to_be_visible()
         page.locator("#key-settings-open").click()
         confirm = page.locator("#key-test-confirmation")

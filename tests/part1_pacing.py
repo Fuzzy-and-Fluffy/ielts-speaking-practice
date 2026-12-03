@@ -14,6 +14,7 @@ with sync_playwright() as pw:
     page.clock.install(time="2025-01-01T00:00:00Z")
     page.clock.pause_at("2025-01-01T00:01:00Z")
     page.goto(entry)
+    page.locator("#language").select_option("en")
     page.locator("#tab-mock").click()
     get = page.locator
     expect(get("#questionPace")).to_be_hidden()
