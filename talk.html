@@ -9,6 +9,13 @@
       <input type="password" id="talk-key" autocomplete="off" autocapitalize="off" spellcheck="false">
     </div>
     <button type="button" id="talk-settings" hidden></button>
+    <label class="talkVoice"><span id="talk-model-label"></span>
+      <select id="talk-model">
+        <option value="gpt-realtime-2.1">GPT-Realtime-2.1</option>
+        <option value="gpt-realtime-2.1-mini">GPT-Realtime-2.1 mini</option>
+        <option value="gpt-live-1.1" selected>GPT-Live-1.1</option>
+      </select>
+    </label>
     <div class="talkActions">
       <div class="talkVoiceControls">
         <label class="talkVoice"><span id="talk-voice-label"></span>

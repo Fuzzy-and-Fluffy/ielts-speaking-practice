@@ -20,10 +20,12 @@ with sync_playwright() as pw:
     page.on("pageerror", lambda error: errors.append(str(error)))
     # The old double-click entry must open the same working application.
     page.goto(page_file.with_name("template.html").as_uri())
+    page.locator("#language").select_option("en")
     page.locator("#tab-mock").click()
     expect(page.locator("#toggle")).to_have_text("Start interview", timeout=2500)
     expect(page.locator(".desk")).to_have_css("display", "grid")
     page.goto(os.environ.get("IELTS_ENTRY_URL", page_file.as_uri()))
+    page.locator("#language").select_option("en")
     page.locator("#tab-mock").click()
     get = page.locator
     expect(get("#clock")).to_have_text("00:30")

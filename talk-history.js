@@ -142,7 +142,7 @@ const TalkHistory = (() => {
       const time = formatDate(x.startedAt, {hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
       const state = x.status === "partial" ? say(" · Partial", " · 部分录音") : "";
       const reviewed = x.hasReview ? say(" · Reviewed", " · 有复盘") : "";
-      return new Option(time + " · " + duration(x.durationMs) + state + reviewed, x.id);
+      return new Option([time, duration(x.durationMs), x.model].filter(Boolean).join(" · ") + state + reviewed, x.id);
     });
     picker.replaceChildren(new Option(say("Select a conversation", "选择一次对话"), ""), ...options);
     picker.value = rows.some(x => x.id === keep) ? keep : "";

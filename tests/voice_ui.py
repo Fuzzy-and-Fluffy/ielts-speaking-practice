@@ -56,12 +56,13 @@ def check(browser, url):
             });
             return peer.localDescription.sdp;
         }""", payload["sdp"])
-        route.fulfill(json={"ok": True, "sdp": sdp, "model": "synthetic"})
+        route.fulfill(json={"ok": True, "sdp": sdp, "model": payload["model"]})
 
     ctx.route("**/api/voice/session", answer)
     try:
         page.goto(url)
         page.locator("#tab-talk").click()
+        page.locator("#talk-model").select_option("gpt-realtime-2.1")
         expect(page.locator("#talk-status")).to_be_visible()
         expect(page.locator("#talk-notice")).to_contain_text("OpenAI")
         expect(page.locator("#talk-key")).to_be_visible()

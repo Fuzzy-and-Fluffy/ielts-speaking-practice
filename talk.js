@@ -3,6 +3,10 @@ const Talk = (() => {
   const panel = byId("talkPanel"), studio = panel.querySelector(".talkStudio");
   const player = byId("talk-output"), key = byId("talk-key");
   const voice = byId("talk-voice");
+  const model = byId("talk-model");
+  const preferred = setting("talkModel", "");
+  if (Array.from(model.options).some(option => option.value === preferred)) model.value = preferred;
+  model.onchange = () => { saveSetting("talkModel", model.value); refresh(); };
   const previewButton = byId("talk-preview"), previewError = byId("talk-preview-error");
   let sample = null;
   voice.value = setting("voice", "alloy");
@@ -23,6 +27,9 @@ const Talk = (() => {
     speaking: ["Your partner is speaking", "AI 正在说话"],
     muted: ["Microphone muted", "麦克风已静音"],
     reviewing: ["Preparing your speaking review…", "正在复盘这次对话…"],
+    live: ["Connected. You can both speak at the same time.", "已连接。你和 AI 可以同时说话。"],
+    closing: ["Ending the conversation…", "正在结束对话…"],
+    closeUnknown: ["Disconnected. OpenAI did not confirm the session end or its final usage.", "连接已断开。OpenAI 未确认会话结束和最终用量。"],
     ended: ["Conversation ended", "对话已结束"],
     unsupported: ["Open the desktop app or localhost in a browser with microphone access.", "请在桌面应用或支持麦克风的浏览器中打开本机工作台。"],
     microphone: ["Microphone unavailable. Check the device and microphone permission, then try again.", "麦克风无法使用。请检查设备和麦克风权限后重试。"],
@@ -118,17 +125,21 @@ const Talk = (() => {
   function refresh() {
     const s = session, connected = Boolean(s?.ready);
     const shown = s?.playbackBlocked ? "playback" :
-      (s?.muted && phase === "listening" ? "muted" : phase);
+      (s?.muted && ["listening", "live"].includes(phase) ? "muted" : phase);
     studio.dataset.state = shown;
     byId("talk-title").textContent = t("English conversation", "英语自由对话");
     byId("talk-voice-label").textContent = t("AI voice", "AI 音色");
+    byId("talk-model-label").textContent = t("Conversation model", "对话模型");
+    model.disabled = Boolean(s);
     voice.disabled = Boolean(s);
     renderPreview();
     byId("talk-status").textContent = t(...messages[shown]);
     byId("talk-notice").textContent = t(
       "Starting sends your microphone audio to OpenAI and uses API credits. Both voices are recorded on this computer. You can interrupt the reply.",
       "开始后，你的声音会实时发送给 OpenAI 并使用 API 额度。双方声音会录在本机。你可以随时打断回复。");
-    byId("talk-review-note").textContent = t(
+    byId("talk-review-note").textContent = s?.live ? t(
+      "End & review sends your saved microphone recording to OpenAI GPT-Audio-1.5 for a separate API charge.",
+      "“结束并复盘”会将本机保存的本人麦克风录音发送给 OpenAI 的 gpt-audio-1.5，另行产生 API 费用。") : t(
       "End & review uses this conversation’s audio and additional API tokens for practice feedback.",
       "“结束并复盘”会使用本次对话的语音和额外 API 额度，生成练习反馈。");
     byId("talk-review-note").hidden = !connected;
@@ -148,9 +159,9 @@ const Talk = (() => {
     const review = byId("talk-review");
     review.textContent = t("End & review", "结束并复盘");
     review.hidden = !connected;
-    review.disabled = phase === "reviewing" || !TalkReview.hasUserTurn();
+    review.disabled = phase === "reviewing" || !(s?.live ? s.heardLearner : TalkReview.hasUserTurn());
     byId("talk-end").textContent = phase === "reviewing" ? t("Cancel review", "取消复盘") : t("End conversation", "结束对话");
-    byId("talk-end").hidden = !s;
+    byId("talk-end").hidden = !s || Boolean(s.closing);
     archiveStatus();
     TalkReview.refresh();
   }
@@ -180,7 +191,7 @@ const Talk = (() => {
     for (const track of stream?.getTracks() || []) track.stop();
   }
 
-  function end(reason = "ended") {
+  function release(reason) {
     const s = session;
     session = null;
     phase = reason;
@@ -188,7 +199,7 @@ const Talk = (() => {
       s.lastTurnReady?.();
       s.abort.abort();
       clearTimeout(s.timer);
-      if (s.capture) {
+      if (s.capture && !s.capture.finishing) {
         const review = s.reviewRequested ? TalkReview.snapshot() : null;
         s.capture.withReview = Boolean(review);
         void s.capture.finish(review);
@@ -196,6 +207,7 @@ const Talk = (() => {
       stopTracks(s.stream);
       s.events?.close();
       s.peer?.close();
+      s.reviewKey = "";
     }
     TalkReview.cancel();
     player.pause();
@@ -205,11 +217,93 @@ const Talk = (() => {
     refresh();
   }
 
+  function end(reason = "ended") {
+    const s = session;
+    if (s?.closing) {
+      s.cancelReview = true;
+      s.abort.abort();
+      return;
+    }
+    if (s?.live && s.liveStarted && s.events?.readyState === "open") {
+      void endLive(s, false, reason);
+    } else {
+      release(s?.live && s.sessionId && reason === "ended" ? "closeUnknown" : reason);
+    }
+  }
+
+  async function endLive(s, review, reason = "ended") {
+    s.closing = true;
+    s.ready = false;
+    s.playbackBlocked = false;
+    phase = review ? "reviewing" : "closing";
+    player.muted = true;
+    stopTracks(s.stream);
+    refresh();
+    const acknowledged = new Promise(resolve => {
+      const timeout = setTimeout(() => resolve(false), 3500);
+      s.closed = confirmed => { clearTimeout(timeout); resolve(confirmed); };
+      try { s.events.send(JSON.stringify({type:"session.close", event_id:crypto.randomUUID()})); }
+      catch { s.closed(false); }
+    });
+    const writing = s.capture.finish(null);
+    const confirmed = await acknowledged;
+    s.events.close();
+    s.peer.close();
+    try {
+      if (review && !s.cancelReview) {
+        await writing;
+        if (!await s.capture.waitSaved()) throw new Error("Recording could not be saved");
+        if (s.cancelReview) return;
+        const body = {consent:true, language:document.documentElement.lang.startsWith("zh") ? "zh" : "en"};
+        if (s.reviewKey) body.apiKey = s.reviewKey;
+        s.reviewKey = "";
+        const response = await fetch("/api/talk-history/" + s.capture.id + "/assess", {
+          method:"POST", mode:"same-origin", redirect:"error", cache:"no-store",
+          headers:{"Content-Type":"application/json"}, body:JSON.stringify(body), signal:s.abort.signal
+        });
+        const data = await response.json();
+        if (!response.ok || data.ok !== true) throw new Error("Review failed");
+        if (!s.cancelReview) {
+          TalkReview.showArchived(data.review);
+          if (TalkReview.snapshot()) { lastSave = "reviewed"; TalkHistory.saved(s.capture.id); }
+        }
+      }
+    } catch {
+      if (!s.cancelReview) TalkReview.showArchived(null);
+    } finally {
+      if (session === s) release(confirmed ? reason : "closeUnknown");
+    }
+  }
+
+  function liveEvent(s, message) {
+    if (message.type === "session.closed" && message.session?.id === s.sessionId) {
+      if (s.closing) s.closed(true);
+      else release("ended");
+      return;
+    }
+    if (message.type === "error") {
+      if (s.closing) s.closed(false);
+      else end(/quota|rate_limit/.test(message.error?.code || "") ? "quota" : "network");
+      return;
+    }
+    if (s.closing) return;
+    if (message.type === "session.started" && message.session?.id === s.sessionId && !s.liveStarted) {
+      clearTimeout(s.timer);
+      s.liveStarted = s.ready = true;
+      phase = "live";
+    } else if (s.liveStarted && message.type === "session.input_transcript.delta" &&
+        typeof message.delta === "string" && message.delta.trim()) {
+      s.heardLearner = true;
+    }
+    refresh();
+  }
+
   function onEvent(s, data) {
     if (session !== s) return;
     let message;
     try { message = JSON.parse(data); } catch { return; }
     if (!message || typeof message.type !== "string") return;
+    if (s.live) { liveEvent(s, message); return; }
     s.capture?.observe(message);
     TalkReview.observe(message);
     if (message.type === "input_audio_buffer.speech_started") s.uncommitted = true;
@@ -242,7 +336,8 @@ const Talk = (() => {
     TalkReview.reset();
     TalkHistory.attach(null);
     lastSave = "";
-    const s = {abort:new AbortController(), ready:false, muted:false, playbackBlocked:false, voice:voice.value};
+    const s = {abort:new AbortController(), ready:false, muted:false, playbackBlocked:false,
+      voice:voice.value, model:model.value, live:model.value === "gpt-live-1.1"};
     session = s;
     phase = "permission";
     refresh();
@@ -276,24 +371,47 @@ const Talk = (() => {
         });
       };
       peer.onconnectionstatechange = () => {
-        if (session === s && ["failed", "disconnected", "closed"].includes(peer.connectionState)) end("network");
+        if (session !== s || !["failed", "disconnected", "closed"].includes(peer.connectionState)) return;
+        if (s.closing) s.closed(false); else end("network");
       };
       const channel = s.events = peer.createDataChannel("oai-events");
       channel.onopen = () => {
-        if (session !== s) return;
+        if (session !== s || s.live || s.ready) return;
         clearTimeout(s.timer);
         s.ready = true;
         phase = "listening";
+        try {
+          // Use the session's greeting and conversation instructions for the first turn, too.
+          channel.send(JSON.stringify({type:"response.create", response:{output_modalities:["audio"]}}));
+        } catch { end("network"); return; }
         refresh();
       };
       channel.onmessage = event => onEvent(s, event.data);
-      channel.onerror = channel.onclose = () => { if (session === s) end("network"); };
+      channel.onerror = channel.onclose = () => {
+        if (session !== s) return;
+        if (s.closing) s.closed(false); else end("network");
+      };
       const offer = await peer.createOffer();
       if (session !== s) return;
       await peer.setLocalDescription(offer);
       if (session !== s) return;
-      const payload = {consent:true, sdp:offer.sdp, voice:s.voice};
-      if (keyMode === "once") payload.apiKey = key.value.trim();
+      if (s.live && peer.iceGatheringState !== "complete") await new Promise(resolve => {
+        const finish = () => {
+          peer.removeEventListener("icegatheringstatechange", check);
+          s.abort.signal.removeEventListener("abort", finish);
+          resolve();
+        };
+        const check = () => { if (peer.iceGatheringState === "complete") finish(); };
+        peer.addEventListener("icegatheringstatechange", check);
+        s.abort.signal.addEventListener("abort", finish, {once:true});
+        check();
+      });
+      if (session !== s) return;
+      const payload = {mode:"conversation", consent:true, sdp:peer.localDescription.sdp, voice:s.voice, model:s.model};
+      if (keyMode === "once") {
+        payload.apiKey = key.value.trim();
+        if (s.live) s.reviewKey = payload.apiKey;
+      }
       key.value = "";
       const response = await fetch("/api/voice/session", {method:"POST", mode:"same-origin",
         redirect:"error", cache:"no-store", headers:{"Content-Type":"application/json"},
@@ -301,14 +419,17 @@ const Talk = (() => {
       if (session !== s) return;
       const answer = await response.json();
       if (session !== s) return;
-      if (!response.ok || answer.ok !== true || !answer.sdp) {
+      if (!response.ok || answer.ok !== true || !answer.sdp || answer.model !== s.model ||
+          (s.live && (typeof answer.sessionId !== "string" || !answer.sessionId))) {
         const status = response.status;
         end(status === 429 ? "quota" : [401,403].includes(status) ? "keyError" : "network");
         return;
       }
+      s.sessionId = answer.sessionId;
       const capture = s.capture = new TalkCapture(archiveChanged);
+      capture.indexLive = s.live;
       archives.add(capture);
-      capture.opening = capture.open(stream);
+      capture.opening = capture.open(stream, s.model);
       try {
         await capture.opening;
       } catch {
@@ -326,7 +447,15 @@ const Talk = (() => {
 
   async function reviewCall() {
     const s = session;
-    if (!s?.ready || phase === "reviewing" || !TalkReview.hasUserTurn()) return;
+    if (!s?.ready || phase === "reviewing") return;
+    if (s.live) {
+      if (!s.heardLearner || !window.confirm(t(
+        "End this conversation and send your saved microphone recording to OpenAI GPT-Audio-1.5 for a speaking review? A separate API charge applies.",
+        "结束对话并将本机保存的本人麦克风录音发送给 OpenAI 的 gpt-audio-1.5 估分？这会另行产生 API 费用。"))) return;
+      await endLive(s, true);
+      return;
+    }
+    if (!TalkReview.hasUserTurn()) return;
     phase = "reviewing";
     s.reviewRequested = true;
     for (const track of s.stream.getAudioTracks()) track.enabled = false;

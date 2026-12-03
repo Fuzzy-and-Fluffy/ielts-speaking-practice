@@ -122,6 +122,7 @@ def run():
                     f"{name} must contain the final Part 3 order heard by the candidate")
         url = f"http://localhost:{server.server_port}/#mock"
         page.goto(url)
+        page.locator("#language").select_option("en")
         page.locator("#key-settings-open").click()
         folder = page.locator("#recording-folder")
         expect(folder).to_have_value(str(app.recording_locations.default_root()))

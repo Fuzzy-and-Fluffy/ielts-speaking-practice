@@ -25,6 +25,7 @@ import speaking_assessment as scoring
 import key_settings
 import realtime_voice
 import talk_history
+import talk_assessment
 import recording_locations
 import practice_history
 import assessment_source
@@ -38,6 +39,7 @@ ROUTES = {"/", "/template.html", "/" + PAGE.name}
 INSTANCE = hashlib.sha256(os.fsencode(os.path.normcase(str(ROOT))) + Path(__file__).read_bytes()
                           + Path(scoring.__file__).read_bytes() + Path(assessment_source.__file__).read_bytes()
                           + Path(realtime_voice.__file__).read_bytes()
+                          + Path(talk_assessment.__file__).read_bytes()
                           + Path(talk_history.__file__).read_bytes() + Path(recording_locations.__file__).read_bytes()
                           + Path(practice_history.__file__).read_bytes() + Path(bank_transfer.__file__).read_bytes()
                           + Path(local_bank.__file__).read_bytes() + Path(seasonal_merge.__file__).read_bytes()).hexdigest()
@@ -602,12 +604,17 @@ class ExaminerHandler(BaseHTTPRequestHandler):
                         "请先确认将本题文字发送给 OpenAI 朗读并使用 API 额度。" if mode == "examiner" else
                         "请先开启实时考官，确认将考生语音发送给 OpenAI 并使用 API 额度。" if mode == "live_examiner" else
                         "请先确认将实时麦克风音频发送给 OpenAI 并使用 API 额度。")
+                require("model" not in data or isinstance(data["model"], str),
+                        "语音模型无效。请重新选择模型。")
                 result = realtime_voice.negotiate(data.get("sdp"), request_api_key(data),
-                                                  data.get("voice", "alloy"), mode)
+                                                  data.get("voice", "alloy"), mode, model=data.get("model"))
             elif history or history_list:
                 session, operation = history.groups() if history else (None, "list")
                 payload = raw if operation.startswith("chunks/") else json_object(raw)
-                result = talk_history.handle(recording_locations.default_root(), session, operation, payload, save_json)
+                if operation == "assess":
+                    result = talk_assessment.assess(recording_locations.default_root(), session, payload, request_api_key, save_json)
+                else:
+                    result = talk_history.handle(recording_locations.default_root(), session, operation, payload, save_json)
                 if isinstance(result, talk_history.WavSlice):
                     try:
                         result.send(self)

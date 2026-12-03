@@ -72,6 +72,9 @@ try {
         $tab=Wait-For 'rendered library' {Id 'tab-library'}
         if($window.Current.Name -notlike 'IELTS Speaking Practice*'){throw 'Wrong native window'}
         if($round -eq 1){
+            $null=Wait-For 'initial Chinese UI' {(Id 'tab-library').Current.Name -match '题库'}
+            Select-Option 'language' 'English'
+            $null=Wait-For 'explicit English setting' {(Test-Path "$profile/appearance.txt") -and ((Get-Content -LiteralPath "$profile/appearance.txt") -contains 'lang=en')}
             Select-Option 'language' '中文'
             $null=Wait-For 'saved language setting' {(Test-Path "$profile/appearance.txt") -and ((Get-Content -LiteralPath "$profile/appearance.txt") -contains 'lang=zh')}
         }

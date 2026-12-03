@@ -122,6 +122,7 @@ def check(browser, url):
 
     try:
         page.goto(url + "#mock")
+        page.locator("#language").select_option("en")
         switch = page.locator("#examiner-voice-toggle")
         start = page.locator("#toggle")
         advance = page.locator("#advance")

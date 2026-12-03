@@ -32,6 +32,7 @@ def check(browser, url):
     page.route("**/*", route_request)
     try:
         page.goto(url + "#mock")
+        page.locator("#language").select_option("en")
         get = page.locator
         preview = get("#paperPreview")
         get("#paperPreview > summary").click()

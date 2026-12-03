@@ -50,6 +50,7 @@ def run():
                 page = browser.new_page(locale="en-AU", extra_http_headers={"X-IELTS-Desktop":token})
                 page.on("dialog", lambda dialog: dialog.accept())
                 page.goto(f"http://localhost:{httpd.server_port}")
+                page.locator("#language").select_option("en")
                 page.locator("#localBankTitle").click()
                 status = page.locator("#bankImportMessage")
                 choose = page.locator("#bankJsonFiles")

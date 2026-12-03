@@ -53,6 +53,7 @@ def verify_exam(browser, url, expected_bank, supplement):
     page = browser.new_page(locale="en-AU")
     try:
         page.goto(url)
+        page.locator("#language").select_option("en")
         page.locator("#tab-mock").click()
         get = page.locator
         expect(get("#paperSource")).to_contain_text("2026")
